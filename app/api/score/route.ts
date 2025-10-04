@@ -1,0 +1,102 @@
+import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/authOptions';
+
+import {
+  fetchGitHubData,
+  calculateScore,
+  updateDailyScore,
+  updateUserStreak,
+  prisma,
+} from '@/lib/github-utils';
+
+export async function POST() {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user?.email) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+    });
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    if (!user.githubAcessToken) {
+      return NextResponse.json(
+        { error: 'GitHub token not found. Please reconnect your GitHub account.' },
+        { status: 400 }
+      );
+    }
+
+    const githubData = await fetchGitHubData(user.githubAcessToken);
+    const breakdown = calculateScore(githubData);
+
+    // Update daily score and user activity (NOT streak count)
+    const [dailyScore, streak] = await Promise.all([
+      updateDailyScore(user.id, breakdown),
+      updateUserStreak(user.id, breakdown.totalScore),
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        dailyScore,
+        streak,
+        breakdown,
+      },
+    });
+  } catch (error) {
+    console.error('Error calculating daily score:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user?.email) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+    });
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const dailyScore = await prisma.dailyScore.findUnique({
+      where: {
+        userId_date: {
+          userId: user.id,
+          date: today,
+        },
+      },
+    });
+
+    const streak = await prisma.streak.findUnique({
+      where: { userId: user.id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        dailyScore,
+        streak,
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching daily score:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}

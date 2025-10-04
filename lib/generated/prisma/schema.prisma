@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String?  @unique
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  accounts      Account[]
+  streaks       Streak[]
+  notifications Notification[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  provider          String // e.g. "github", "google", "linkedin", "twitter"
+  providerAccountId String // user’s ID on provider
+  access_token      String? // API calls
+  refresh_token     String? // to refresh expired tokens
+  expires_at        Int? // token expiry in epoch seconds
+  token_type        String?
+  scope             String?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model Streak {
+  id          String   @id @default(cuid())
+  userId      String
+  currentDays Int      @default(0) // how many days in a row
+  bestDays    Int      @default(0) // longest streak
+  lastActive  DateTime @default(now())
+  graceUsed   Boolean  @default(false) // if grace task used this week
+
+  user       User        @relation(fields: [userId], references: [id])
+  graceTasks GraceTask[]
+}
+
+model GraceTask {
+  id        String   @id @default(cuid())
+  streakId  String
+  createdAt DateTime @default(now())
+  deadline  DateTime // user must complete it by next day
+  completed Boolean  @default(false)
+  type      String // e.g. "extra_pr" or "bonus_commit"
+
+  streak Streak @relation(fields: [streakId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  message   String
+  createdAt DateTime @default(now())
+  read      Boolean  @default(false)
+
+  user User @relation(fields: [userId], references: [id])
+}

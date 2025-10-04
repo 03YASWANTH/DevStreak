@@ -1,0 +1,372 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import {
+  Flame,
+  Share2,
+  X,
+  TrendingUp,
+  Calendar,
+  Award,
+  Zap,
+  Clock,
+  Loader2,
+} from "lucide-react";
+import { NavBar } from "@/components/Navbar";
+import {ShareModal} from "@/components/ShareModal";
+
+interface StreakData {
+  currentScore: number;
+  streakCount: number;
+  bestDays: number;
+  lastActive: string | Date;
+}
+
+interface WeekDayData {
+  day: string;
+  active: boolean;
+  score: number;
+  date?: string;
+}
+
+interface UserData {
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  githubUsername: string | null;
+}
+
+interface DashboardData {
+  streak: StreakData;
+  weekData: WeekDayData[];
+  weeklyAverage: number;
+  user: UserData;
+}
+
+
+
+
+export default function Dashboard() {
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchStreakData = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/streak');
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch streak data');
+        }
+        
+        const result = await response.json();
+        setData(result);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred');
+        console.error('Error fetching streak data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStreakData();
+  }, []);
+
+  const achievements = [
+    {
+      id: 1,
+      title: "Week Warrior",
+      desc: "7 day streak",
+      icon: "🔥",
+      unlocked: (data?.streak.streakCount || 0) >= 7,
+    },
+    {
+      id: 2,
+      title: "Month Master",
+      desc: "30 day streak",
+      icon: "💪",
+      unlocked: (data?.streak.streakCount || 0) >= 30,
+    },
+    {
+      id: 3,
+      title: "Consistency King",
+      desc: "90 day streak",
+      icon: "👑",
+      unlocked: (data?.streak.streakCount || 0) >= 90,
+    },
+    {
+      id: 4,
+      title: "Year Legend",
+      desc: "365 day streak",
+      icon: "🏆",
+      unlocked: (data?.streak.streakCount || 0) >= 365,
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full bg-white flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 text-blue-500 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600">Loading your streak data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="min-h-screen w-full bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-500 text-xl mb-2">⚠️</div>
+          <p className="text-gray-600">{error || 'Failed to load data'}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const consistencyRate = Math.round((data.streak.streakCount / 25) * 100);
+
+  return (
+    <div className="min-h-screen w-full bg-white relative overflow-hidden">
+      <div
+        className="absolute inset-0 z-0"
+        style={{
+          background: "#ffffff",
+          backgroundImage: `radial-gradient(circle at top center, rgba(59, 130, 246, 0.5),transparent 70%)`,
+        }}
+      />
+
+      <div className="relative z-10">
+        <NavBar />
+
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">
+          {/* Welcome Section */}
+          <div className="mb-12">
+            <div className="flex items-start justify-between">
+              <div>
+                <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-gray-900 mb-3">
+                  Good evening, {data.user.name || 'Developer'} 👋
+                </h1>
+                <p className="sm:text-lg lg:text-xl text-gray-600">
+                  You&apos;re on fire! Keep up the amazing work.
+                </p>
+              </div>
+              <div className="text-right">
+                <div className="text-sm text-gray-500 mb-1">Current Time</div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {new Date().toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Grid */}
+          <div className="grid grid-cols-12 gap-6 mb-6">
+            {/* Streak Card - Large */}
+            <div className="col-span-12 lg:col-span-8">
+              <div className="relative bg-gradient-to-br from-blue-400 to-gray-800 opacity-90 rounded-3xl p-10 text-white overflow-hidden shadow-2xl">
+                <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+                <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
+
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between mb-12">
+                    <div>
+                      <div className="flex items-center space-x-2 text-gray-400 text-sm mb-3">
+                        <Flame className="w-4 h-4 text-yellow-300" />
+                        <span className="text-yellow-300">CURRENT STREAK</span>
+                      </div>
+                      <div className="flex items-baseline space-x-4">
+                        <span className="text-4xl lg:text-8xl font-bold">
+                          {data.streak.streakCount}
+                        </span>
+                        <span className="text-3xl text-gray-400">days</span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setShowShareModal(true)}
+                      className="px-6 py-3 bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-xl flex items-center space-x-2 transition-all"
+                    >
+                      <Share2 className="w-5 h-5" />
+                      <span className="font-medium text-xs md:text-base">Share</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+                      <Flame className="w-8 h-8 mb-3 text-blue-100" />
+                      <div className="text-xl md:text-3xl font-bold mb-1 text-white">
+                        {data.streak.bestDays}
+                      </div>
+                      <div className="text-slate-200 text-sm">Best Streak</div>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+                      <Zap className="w-8 h-8 mb-3 text-white" />
+                      <div className="text-xl md:text-3xl  font-bold mb-1 text-white">
+                        {data.streak.currentScore}
+                      </div>
+                      <div className="text-slate-200 text-sm">Total Score</div>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+                      <Clock className="w-8 h-8 mb-3 text-white" />
+                      <div className="text-xl md:text-3xl  font-bold mb-1 text-white">
+                        Top 5%
+                      </div>
+                      <div className="text-slate-200 text-sm">Global Rank</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Activity This Week */}
+            <div className="col-span-12 lg:col-span-4">
+              <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-bold text-gray-900">This Week</h3>
+                  <Calendar className="w-5 h-5 text-gray-400" />
+                </div>
+
+                <div className="space-y-3 mb-6">
+                  {data.weekData.map((day, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between"
+                    >
+                      <span className="text-sm font-medium text-gray-600 w-12">
+                        {day.day}
+                      </span>
+                      <div className="flex-1 mx-3 h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all"
+                          style={{ width: `${(day.score / 30) * 100}%` }}
+                        ></div>
+                      </div>
+                      <span className="text-sm font-bold text-gray-900 w-8 text-right">
+                        {day.score}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-6 border-t border-gray-100">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">
+                      Weekly Average
+                    </span>
+                    <span className="text-2xl font-bold text-gray-900">
+                      {data.weeklyAverage}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Grid */}
+          <div className="grid grid-cols-12 gap-6">
+            {/* Achievements */}
+            <div className="col-span-12 lg:col-span-8">
+              <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 className="text-2xl font-bold text-gray-900">
+                      Achievements
+                    </h3>
+                    <p className="text-gray-500 text-sm mt-1">
+                      Unlock badges as you build your streak
+                    </p>
+                  </div>
+                  <Award className="w-6 h-6 text-gray-400" />
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {achievements.map((achievement) => (
+                    <div
+                      key={achievement.id}
+                      className={`relative rounded-2xl p-6 text-center transition-all ${
+                        achievement.unlocked
+                          ? "bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200"
+                          : "bg-gray-50 border-2 border-gray-200 opacity-50"
+                      }`}
+                    >
+                      <div className="text-4xl mb-3">{achievement.icon}</div>
+                      <div className="font-bold text-gray-900 text-sm mb-1">
+                        {achievement.title}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {achievement.desc}
+                      </div>
+                      {achievement.unlocked && (
+                        <div className="absolute top-2 right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                          <span className="text-white text-xs">✓</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Stats */}
+            <div className="col-span-12 lg:col-span-4 space-y-6">
+              {/* Streak Milestone */}
+              <div className="bg-gradient-to-br from-blue-500 to-pink-500 rounded-2xl p-8 text-white shadow-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <Flame className="w-10 h-10" />
+                  <span className="text-sm bg-white/20 px-3 py-1 rounded-full">
+                    Next Goal
+                  </span>
+                </div>
+                <div className="text-4xl font-bold mb-2">30 Days</div>
+                <div className="text-purple-100 mb-4">
+                  Unlock &quot;Month Master&quot; Badge
+                </div>
+                <div className="w-full bg-white/20 rounded-full h-2">
+                  <div
+                    className="bg-white h-2 rounded-full"
+                    style={{
+                      width: `${Math.min((data.streak.streakCount / 30) * 100, 100)}%`,
+                    }}
+                  ></div>
+                </div>
+                <div className="text-sm text-purple-100 mt-2">
+                  {Math.max(30 - data.streak.streakCount, 0)} days to go!
+                </div>
+              </div>
+
+              {/* Consistency Score */}
+              <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-200">
+                <div className="flex items-center justify-between mb-4">
+                  <TrendingUp className="w-10 h-10 text-green-500" />
+                  <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">
+                    Excellent
+                  </span>
+                </div>
+                <div className="text-4xl font-bold text-gray-900 mb-2">
+                  {consistencyRate}%
+                </div>
+                <div className="text-gray-500 mb-4">Consistency Rate</div>
+                <p className="text-sm text-gray-600">
+                  You&apos;ve been active {data.streak.streakCount} out of 25 days this month
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {showShareModal && (
+          <ShareModal
+            streak={data.streak}
+            onClose={() => setShowShareModal(false)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

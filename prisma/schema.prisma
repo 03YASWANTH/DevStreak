@@ -1,0 +1,56 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  googleId  String?   @unique // Google login
+  githubId  String?   @unique // GitHub connect
+  githubAcessToken String? // GitHub OAuth access token
+  githubUsername  String? // GitHub username
+  avatarUrl String?
+  onboarded Boolean  @default(false)
+
+  streak      Streak?
+  dailyScores DailyScore[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DailyScore {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date        DateTime
+  score       Int      @default(0)
+
+  breakdown   Json     // commits, PRs, posts etc.
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+ 
+  @@unique([userId, date])
+}
+
+model Streak {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+
+  currentScore Int      @default(0)   // latest total score
+  streakCount  Int      @default(0)   // ongoing streak
+  bestDays     Int      @default(0)   // best streak record
+  lastActive   DateTime @default(now())
+
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
