@@ -165,7 +165,7 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id as string;
         session.user.githubId = token.githubId as string | null | undefined;
         session.user.onboarded = token.onboarded;
-        session.user.avatarUrl  = token.url;
+        session.user.avatarUrl = token.url as string | undefined;
       }
       return session;
     },

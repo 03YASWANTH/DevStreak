@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import {
   Flame,
   Share2,
-  X,
   TrendingUp,
   Calendar,
   Award,
@@ -12,7 +11,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { NavBar } from "@/components/Navbar";
-import {ShareModal} from "@/components/ShareModal";
+import { ShareModal } from "@/components/ShareModal";
+import Image from "next/image";
 
 interface StreakData {
   currentScore: number;
@@ -42,9 +42,6 @@ interface DashboardData {
   user: UserData;
 }
 
-
-
-
 export default function Dashboard() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [data, setData] = useState<DashboardData | null>(null);
@@ -55,17 +52,17 @@ export default function Dashboard() {
     const fetchStreakData = async () => {
       try {
         setLoading(true);
-        const response = await fetch('/api/streak');
-        
+        const response = await fetch("/api/streak");
+
         if (!response.ok) {
-          throw new Error('Failed to fetch streak data');
+          throw new Error("Failed to fetch streak data");
         }
-        
+
         const result = await response.json();
         setData(result);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-        console.error('Error fetching streak data:', err);
+        setError(err instanceof Error ? err.message : "An error occurred");
+        console.error("Error fetching streak data:", err);
       } finally {
         setLoading(false);
       }
@@ -79,31 +76,55 @@ export default function Dashboard() {
       id: 1,
       title: "Week Warrior",
       desc: "7 day streak",
-      icon: "🔥",
+      icon: Flame,
+      color: "from-orange-400 to-red-500",
       unlocked: (data?.streak.streakCount || 0) >= 7,
     },
     {
       id: 2,
       title: "Month Master",
       desc: "30 day streak",
-      icon: "💪",
+      icon: Zap,
+      color: "from-yellow-400 to-orange-500",
       unlocked: (data?.streak.streakCount || 0) >= 30,
     },
     {
       id: 3,
       title: "Consistency King",
       desc: "90 day streak",
-      icon: "👑",
+      icon: Award,
+      color: "from-purple-400 to-pink-500",
       unlocked: (data?.streak.streakCount || 0) >= 90,
     },
     {
       id: 4,
       title: "Year Legend",
       desc: "365 day streak",
-      icon: "🏆",
+      icon: TrendingUp,
+      color: "from-green-400 to-emerald-500",
       unlocked: (data?.streak.streakCount || 0) >= 365,
     },
   ];
+
+  const developerQuotes = [
+    {
+      text: "En vazhi, thani vazhi..",
+      author: "Rajinikanth",
+    },
+    {
+      text: "First, solve the problem. Then, write the code.",
+      author: "John Johnson",
+    },
+    {
+      text: "The best error message is the one that never shows up.",
+      author: "Thomas Fuchs",
+    },
+    { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
+    { text: "Simplicity is the soul of efficiency.", author: "Austin Freeman" },
+  ];
+
+  const todayQuote =
+    developerQuotes[new Date().getDay() % developerQuotes.length];
 
   if (loading) {
     return (
@@ -121,7 +142,7 @@ export default function Dashboard() {
       <div className="min-h-screen w-full bg-white flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 text-xl mb-2">⚠️</div>
-          <p className="text-gray-600">{error || 'Failed to load data'}</p>
+          <p className="text-gray-600">{error || "Failed to load data"}</p>
         </div>
       </div>
     );
@@ -148,7 +169,7 @@ export default function Dashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-gray-900 mb-3">
-                  Good evening, {data.user.name || 'Developer'} 👋
+                  Good evening, {data.user.name || "Developer"} 👋
                 </h1>
                 <p className="sm:text-lg lg:text-xl text-gray-600">
                   You&apos;re on fire! Keep up the amazing work.
@@ -170,7 +191,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-12 gap-6 mb-6">
             {/* Streak Card - Large */}
             <div className="col-span-12 lg:col-span-8">
-              <div className="relative bg-gradient-to-br from-blue-400 to-gray-800 opacity-90 rounded-3xl p-10 text-white overflow-hidden shadow-2xl">
+              <div className="relative bg-gradient-to-br from-blue-400 to-pink-800 opacity-90 rounded-xl p-10 text-white overflow-hidden shadow-xl">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
 
@@ -193,7 +214,9 @@ export default function Dashboard() {
                       className="px-6 py-3 bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-xl flex items-center space-x-2 transition-all"
                     >
                       <Share2 className="w-5 h-5" />
-                      <span className="font-medium text-xs md:text-base">Share</span>
+                      <span className="font-medium text-xs md:text-base">
+                        Share
+                      </span>
                     </button>
                   </div>
 
@@ -286,35 +309,80 @@ export default function Dashboard() {
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {achievements.map((achievement) => (
-                    <div
-                      key={achievement.id}
-                      className={`relative rounded-2xl p-6 text-center transition-all ${
-                        achievement.unlocked
-                          ? "bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200"
-                          : "bg-gray-50 border-2 border-gray-200 opacity-50"
-                      }`}
-                    >
-                      <div className="text-4xl mb-3">{achievement.icon}</div>
-                      <div className="font-bold text-gray-900 text-sm mb-1">
-                        {achievement.title}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {achievement.desc}
-                      </div>
-                      {achievement.unlocked && (
-                        <div className="absolute top-2 right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                          <span className="text-white text-xs">✓</span>
+                  {achievements.map((achievement) => {
+                    const IconComponent = achievement.icon;
+                    return (
+                      <div
+                        key={achievement.id}
+                        className={`relative rounded-2xl p-6 text-center transition-all ${
+                          achievement.unlocked
+                            ? "bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200"
+                            : "bg-gray-50 border-2 border-gray-200 opacity-50"
+                        }`}
+                      >
+                        <div
+                          className={`inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br ${achievement.color} mb-3`}
+                        >
+                          <IconComponent className="w-7 h-7 text-white" />
                         </div>
-                      )}
+                        <div className="font-bold text-gray-900 text-sm mb-1">
+                          {achievement.title}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {achievement.desc}
+                        </div>
+                        {achievement.unlocked && (
+                          <div className="absolute top-2 right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs">✓</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="relative group perspective-1000">
+                <div
+                  className="relative rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 transform hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:-translate-y-1 mt-5"
+                  style={{
+                    transformStyle: "preserve-3d",
+                    minHeight: "200px", 
+                  }}
+                >
+                 
+                  <div className="absolute inset-0">
+                    <Image
+                      src="/deva.jpg"
+                      alt="Code background"
+                      className="w-full h-full object-cover"
+                      width={1200}
+                      height={300}
+                    />
+                    {/* Subtle gradient overlay for text readability */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-black/20 to-black/30"></div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="absolute z-10 p-10 text-white right-0 top-0 max-w-md text-right">
+                    <div className="text-xl font-light leading-relaxed mb-4 italic drop-shadow-lg">
+                      &quot;{todayQuote.text}&quot;
                     </div>
-                  ))}
+                    <div className="flex items-center justify-end">
+                      <span className="text-sm text-gray-200 drop-shadow">
+                        — {todayQuote.author}
+                      </span>
+                    </div>
+                  </div>
+                  {/* 3D Border Effect */}
+                  <div className="absolute inset-0 rounded-2xl border border-white/10 pointer-events-none"></div>
                 </div>
               </div>
             </div>
 
             {/* Quick Stats */}
             <div className="col-span-12 lg:col-span-4 space-y-6">
+              {/* Developer Quote Card */}
+
               {/* Streak Milestone */}
               <div className="bg-gradient-to-br from-blue-500 to-pink-500 rounded-2xl p-8 text-white shadow-xl">
                 <div className="flex items-center justify-between mb-4">
@@ -331,7 +399,10 @@ export default function Dashboard() {
                   <div
                     className="bg-white h-2 rounded-full"
                     style={{
-                      width: `${Math.min((data.streak.streakCount / 30) * 100, 100)}%`,
+                      width: `${Math.min(
+                        (data.streak.streakCount / 30) * 100,
+                        100
+                      )}%`,
                     }}
                   ></div>
                 </div>
@@ -353,7 +424,8 @@ export default function Dashboard() {
                 </div>
                 <div className="text-gray-500 mb-4">Consistency Rate</div>
                 <p className="text-sm text-gray-600">
-                  You&apos;ve been active {data.streak.streakCount} out of 25 days this month
+                  You&apos;ve been active {data.streak.streakCount} out of 25
+                  days this month
                 </p>
               </div>
             </div>

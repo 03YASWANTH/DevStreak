@@ -10,6 +10,7 @@ interface DailyScoreBreakdown {
   issues?: number;
   reviews?: number;
   discussions?: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
 
@@ -328,9 +329,9 @@ export default function History() {
                   <div className="flex items-center justify-between">
                     <p className="text-sm text-gray-600">
                       Showing <span className="font-semibold text-gray-900">
-                        {data?.pagination.offset + 1}
+                        {(data?.pagination.offset ?? 0) + 1}
                       </span> to <span className="font-semibold text-gray-900">
-                        {Math.min(data?.pagination.offset + pageSize, data?.pagination.total || 0)}
+                        {Math.min((data?.pagination.offset ?? 0) + pageSize, data?.pagination.total || 0)}
                       </span> of <span className="font-semibold text-gray-900">
                         {data?.pagination.total || 0}
                       </span> days

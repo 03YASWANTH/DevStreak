@@ -7,7 +7,7 @@ declare module "next-auth" {
       id: string;
       name?: string | null;
       email?: string | null;
-      avatarUrl?: string | null;
+      avatarUrl?: string | null ;
       githubId?: string | null;
       githubAccessToken?: string;
       githubUsername?: string | null;
@@ -22,6 +22,7 @@ declare module "next-auth/jwt" {
     githubId?: string;
     githubAccessToken?: string;
     onboarded?: boolean;
+   url?: string | null;
   }
 }
 

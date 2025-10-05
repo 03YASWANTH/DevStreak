@@ -133,7 +133,7 @@ function calculateCurrentStreak(scores: { date: Date; score: number }[]): number
     new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
-  let currentDate = new Date(today);
+  const currentDate = new Date(today);
   
   for (const score of sortedScores) {
     const scoreDate = new Date(score.date);

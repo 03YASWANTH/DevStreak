@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
@@ -10,7 +10,7 @@ export const NavBar = () => {
   const router = useRouter();
   const { data: session } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
+
   const handleLogout = async () => {
     await signOut({ callbackUrl: "/" });
   };
@@ -28,19 +28,25 @@ export const NavBar = () => {
             {/* Logo */}
             <div className="flex items-center space-x-2 sm:space-x-3">
               <div className="relative">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 bg-gradient-to-br from-blue-400 via-blue-500 to-blue-400 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
-                  <Image src="/Logo.png" alt="🔥" width={40} height={40} className="w-8 h-8 sm:w-10 sm:h-10"/>
-                </div>
+                <Image
+                  src="/Logo.png"
+                  alt="🔥"
+                  width={40}
+                  height={40}
+                  className="w-8 h-8 sm:w-10 sm:h-10"
+                />
               </div>
               <div>
-                <span className="text-xl sm:text-2xl font-bold text-gray-900">DevStreak</span>
+                <span className="text-xl sm:text-2xl font-bold text-gray-900">
+                  DevStreak
+                </span>
               </div>
             </div>
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center space-x-6">
               <div className="flex items-center space-x-4">
-                <ThemeToggle/>
+                <ThemeToggle />
                 <button
                   className="px-5 py-2.5 text-gray-700 hover:text-gray-900 font-medium transition-colors"
                   onClick={() => router.push("/dashboard")}
@@ -92,8 +98,8 @@ export const NavBar = () => {
 
             {/* Mobile Menu Button & Profile */}
             <div className="flex lg:hidden items-center space-x-2 sm:space-x-3">
-              <ThemeToggle/>
-              
+              <ThemeToggle />
+
               {/* Profile Image - Mobile */}
               <button className="relative group">
                 {session?.user?.avatarUrl ? (
@@ -129,7 +135,7 @@ export const NavBar = () => {
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
@@ -138,7 +144,7 @@ export const NavBar = () => {
       {/* Mobile Menu Slide-out */}
       <div
         className={`fixed top-0 right-0 bottom-0 z-50 w-64 sm:w-80 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out lg:hidden ${
-          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         <div className="flex flex-col h-full">
@@ -160,7 +166,7 @@ export const NavBar = () => {
               )}
               <div>
                 <div className="font-semibold text-gray-900">
-                  {session?.user?.name || 'Developer'}
+                  {session?.user?.name || "Developer"}
                 </div>
                 <div className="text-xs text-gray-500">
                   {session?.user?.email}
