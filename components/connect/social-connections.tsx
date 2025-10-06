@@ -3,12 +3,14 @@ import * as React from "react";
 import { FaGithub } from "react-icons/fa6";
 import { signIn } from "next-auth/react";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 type Status = "idle" | "connecting" | "connected";
 
 export function SocialConnections() {
   const { data: session, update } = useSession();
   const [status, setStatus] = React.useState<Status>("idle");
+  const route = useRouter();
 
   React.useEffect(() => {
     if (session?.user?.githubId) {
@@ -55,7 +57,7 @@ export function SocialConnections() {
   };
 
   const handleContinue = async () => {
-    
+    route.push("/dashboard");
   };
 
   if (!session) {
