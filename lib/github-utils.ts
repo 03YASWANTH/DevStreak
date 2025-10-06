@@ -304,7 +304,7 @@ export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown
     create: {
       userId,
       date: today,
-      score: Math.round(breakdown.totalScore),
+      score: breakdown.totalScore,
       breakdown: breakdown,
     },
   });
