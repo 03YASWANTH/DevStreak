@@ -10,44 +10,76 @@ import {
   prisma,
 } from '@/lib/github-utils';
 
+function getISTDateAtMidnight(date: Date = new Date()): Date {
+  // Convert to IST (UTC+5:30)
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  const istTime = new Date(date.getTime() + istOffset);
+  
+  // Set to midnight IST
+  const year = istTime.getUTCFullYear();
+  const month = istTime.getUTCMonth();
+  const day = istTime.getUTCDate();
+  
+  // Create date at midnight IST (stored as UTC)
+  return new Date(Date.UTC(year, month, day, 0, 0, 0, 0) - istOffset);
+}
+
+
 export async function POST() {
   try {
     const session = await getServerSession(authOptions);
-
+    
     if (!session || !session.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
+    
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
     });
-
+    
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-
+    
     if (!user.githubAcessToken) {
       return NextResponse.json(
         { error: 'GitHub token not found. Please reconnect your GitHub account.' },
         { status: 400 }
       );
     }
-
+    
     const githubData = await fetchGitHubData(user.githubAcessToken);
     const breakdown = calculateScore(githubData);
-
-    // Update daily score and user activity (NOT streak count)
+    
+    // Get today's date at midnight
+    const today = getISTDateAtMidnight();
+    
+    // Get previous daily score to calculate difference
+    const previousDailyScore = await prisma.dailyScore.findUnique({
+      where: {
+        userId_date: {
+          userId: user.id,
+          date: today,
+        },
+      },
+    });
+    
+    const previousScore = previousDailyScore?.score || 0;
+    const scoreDifference = breakdown.totalScore - previousScore;
+    
+    // Update daily score and user streak with only the difference
     const [dailyScore, streak] = await Promise.all([
       updateDailyScore(user.id, breakdown),
-      updateUserStreak(user.id, breakdown.totalScore),
+      updateUserStreak(user.id, scoreDifference), // Pass difference instead of total
     ]);
-
+    
     return NextResponse.json({
       success: true,
       data: {
         dailyScore,
         streak,
         breakdown,
+        scoreDifference, // Optional: include this for debugging
       },
     });
   } catch (error) {

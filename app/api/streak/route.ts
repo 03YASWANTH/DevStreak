@@ -36,7 +36,7 @@ export async function GET() {
 
     // Calculate weekly data
     const weekData = user.dailyScores.reverse().map((score) => {
-      const date = new Date(score.date);
+      const date = new Date(score.createdAt);
       return {
         day: date.toLocaleDateString('en-US', { weekday: 'short' }),
         active: score.score > 0,

@@ -72,7 +72,7 @@ export default function Dashboard() {
       setData(result);
 
       // ✅ Call fetchScore AFTER streak data is ready
-      await fetchScore();
+     
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
       console.error("Error fetching streak data:", err);
@@ -80,8 +80,9 @@ export default function Dashboard() {
       setLoading(false);
     }
   };
-
+  fetchScore();
   fetchStreakData();
+ 
 }, []);
 
  
