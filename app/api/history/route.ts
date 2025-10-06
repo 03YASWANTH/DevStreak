@@ -80,7 +80,6 @@ export async function GET(req: NextRequest) {
     const activityByDayOfWeek = calculateActivityByDayOfWeek(allScores);
 
     // Get streak information
-    const currentStreak = await calculateCurrentStreak(allScores);
     const longestStreak = await calculateLongestStreak(allScores);
 
     return NextResponse.json({
@@ -105,7 +104,6 @@ export async function GET(req: NextRequest) {
           date: highestDay.date,
           score: highestDay.score,
         } : null,
-        currentStreak,
         longestStreak,
         activityByMonth,
         activityByDayOfWeek,
@@ -118,39 +116,6 @@ export async function GET(req: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-// Helper function to calculate current streak
-function calculateCurrentStreak(scores: { date: Date; score: number }[]): number {
-  if (scores.length === 0) return 0;
-
-  let streak = 0;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  // Sort by date descending
-  const sortedScores = [...scores].sort((a, b) => 
-    new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
-
-  const currentDate = new Date(today);
-  
-  for (const score of sortedScores) {
-    const scoreDate = new Date(score.date);
-    scoreDate.setHours(0, 0, 0, 0);
-
-    // Check if this score is for the current expected date
-    if (scoreDate.getTime() === currentDate.getTime() && score.score > 0) {
-      streak++;
-      // Move to previous day
-      currentDate.setDate(currentDate.getDate() - 1);
-    } else if (scoreDate.getTime() < currentDate.getTime()) {
-      // Gap found, break
-      break;
-    }
-  }
-
-  return streak;
 }
 
 // Helper function to calculate longest streak

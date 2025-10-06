@@ -1,15 +1,20 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { Flame, Github, Calendar, TrendingUp, Filter, Download, Search, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Github, Calendar, TrendingUp, Search, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { NavBar } from "@/components/Navbar";
 
 interface DailyScoreBreakdown {
   commits?: number;
-  pullRequests?: number;
-  prs?: number;
-  issues?: number;
-  reviews?: number;
-  discussions?: number;
+  prsMerged?: number;
+  prsOpened?: number;
+  issuesOpened?: number;
+  codeReviews?: number;
+  commitScore?: number;
+  prMergedScore?: number;
+  prOpenedScore?: number;
+  issueScore?: number;
+  reviewScore?: number;
+  totalScore?: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
@@ -44,7 +49,6 @@ interface Statistics {
   averageScore: number;
   totalDays: number;
   highestDay: HighestDay | null;
-  currentStreak: number;
   longestStreak: number;
   activityByMonth: MonthActivity[];
   activityByDayOfWeek: DayOfWeekActivity[];
@@ -119,26 +123,26 @@ export default function History() {
     if (!data) return {
       totalScore: 0,
       totalCommits: 0,
-      totalPRs: 0,
+      totalPRsMerged: 0,
+      totalPRsOpened: 0,
       totalIssues: 0,
       totalReviews: 0,
-      totalDiscussions: 0,
     };
 
     return data.history.reduce((acc, day) => ({
       totalScore: acc.totalScore + day.score,
       totalCommits: acc.totalCommits + (day.breakdown.commits || 0),
-      totalPRs: acc.totalPRs + (day.breakdown.prs || day.breakdown.pullRequests || 0),
-      totalIssues: acc.totalIssues + (day.breakdown.issues || 0),
-      totalReviews: acc.totalReviews + (day.breakdown.reviews || 0),
-      totalDiscussions: acc.totalDiscussions + (day.breakdown.discussions || 0),
+      totalPRsMerged: acc.totalPRsMerged + (day.breakdown.prsMerged || 0),
+      totalPRsOpened: acc.totalPRsOpened + (day.breakdown.prsOpened || 0),
+      totalIssues: acc.totalIssues + (day.breakdown.issuesOpened || 0),
+      totalReviews: acc.totalReviews + (day.breakdown.codeReviews || 0),
     }), {
       totalScore: 0,
       totalCommits: 0,
-      totalPRs: 0,
+      totalPRsMerged: 0,
+      totalPRsOpened: 0,
       totalIssues: 0,
       totalReviews: 0,
-      totalDiscussions: 0,
     });
   };
 
@@ -202,8 +206,12 @@ export default function History() {
               <div className="text-3xl font-bold text-blue-600">{totalStats.totalCommits}</div>
             </div>
             <div className="bg-card rounded-2xl p-5 shadow-lg border border-border">
-              <div className="text-sm text-muted-foreground mb-1">PRs</div>
-              <div className="text-3xl font-bold text-green-600">{totalStats.totalPRs}</div>
+              <div className="text-sm text-muted-foreground mb-1">PRs Merged</div>
+              <div className="text-3xl font-bold text-green-600">{totalStats.totalPRsMerged}</div>
+            </div>
+            <div className="bg-card rounded-2xl p-5 shadow-lg border border-border">
+              <div className="text-sm text-muted-foreground mb-1">PRs Opened</div>
+              <div className="text-3xl font-bold text-emerald-600">{totalStats.totalPRsOpened}</div>
             </div>
             <div className="bg-card rounded-2xl p-5 shadow-lg border border-border">
               <div className="text-sm text-muted-foreground mb-1">Issues</div>
@@ -213,13 +221,9 @@ export default function History() {
               <div className="text-sm text-muted-foreground mb-1">Reviews</div>
               <div className="text-3xl font-bold text-orange-600">{totalStats.totalReviews}</div>
             </div>
-            <div className="bg-card rounded-2xl p-5 shadow-lg border border-border">
-              <div className="text-sm text-muted-foreground mb-1">Discussions</div>
-              <div className="text-3xl font-bold text-pink-600">{totalStats.totalDiscussions}</div>
-            </div>
           </div>
 
-          {/* Filters and Search */}
+          {/* Search */}
           <div className="flex items-center justify-between mb-6">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -230,16 +234,6 @@ export default function History() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-12 pr-4 py-3 bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-foreground placeholder:text-muted-foreground/70"
               />
-            </div>
-            <div className="flex items-center space-x-3 ml-4">
-              <button className="px-4 py-3 bg-card border border-border rounded-xl hover:bg-muted transition-colors flex items-center space-x-2">
-                <Filter className="w-5 h-5 text-muted-foreground" />
-                <span className="font-medium text-foreground">Filter</span>
-              </button>
-              <button className="px-4 py-3 bg-card border border-border rounded-xl hover:bg-muted transition-colors flex items-center space-x-2">
-                <Download className="w-5 h-5 text-muted-foreground" />
-                <span className="font-medium text-foreground">Export</span>
-              </button>
             </div>
           </div>
 
@@ -288,31 +282,31 @@ export default function History() {
                                 {(day.breakdown.commits || 0) > 0 && (
                                   <span className="inline-flex items-center px-3 py-1.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg text-sm font-medium">
                                     <span className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full mr-2"></span>
-                                    commits: {day.breakdown.commits}
+                                    Commits: {day.breakdown.commits}
                                   </span>
                                 )}
-                                {((day.breakdown.prs || day.breakdown.pullRequests) || 0) > 0 && (
+                                {(day.breakdown.prsMerged || 0) > 0 && (
                                   <span className="inline-flex items-center px-3 py-1.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg text-sm font-medium">
                                     <span className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full mr-2"></span>
-                                    PRs: {day.breakdown.prs || day.breakdown.pullRequests}
+                                    PRs Merged: {day.breakdown.prsMerged}
                                   </span>
                                 )}
-                                {(day.breakdown.issues || 0) > 0 && (
+                                {(day.breakdown.prsOpened || 0) > 0 && (
+                                  <span className="inline-flex items-center px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 rounded-lg text-sm font-medium">
+                                    <span className="w-2 h-2 bg-emerald-500 dark:bg-emerald-400 rounded-full mr-2"></span>
+                                    PRs Opened: {day.breakdown.prsOpened}
+                                  </span>
+                                )}
+                                {(day.breakdown.issuesOpened || 0) > 0 && (
                                   <span className="inline-flex items-center px-3 py-1.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 rounded-lg text-sm font-medium">
                                     <span className="w-2 h-2 bg-purple-500 dark:bg-purple-400 rounded-full mr-2"></span>
-                                    issues: {day.breakdown.issues}
+                                    Issues: {day.breakdown.issuesOpened}
                                   </span>
                                 )}
-                                {(day.breakdown.reviews || 0) > 0 && (
+                                {(day.breakdown.codeReviews || 0) > 0 && (
                                   <span className="inline-flex items-center px-3 py-1.5 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 rounded-lg text-sm font-medium">
                                     <span className="w-2 h-2 bg-orange-500 dark:bg-orange-400 rounded-full mr-2"></span>
-                                    reviews: {day.breakdown.reviews}
-                                  </span>
-                                )}
-                                {(day.breakdown.discussions || 0) > 0 && (
-                                  <span className="inline-flex items-center px-3 py-1.5 bg-pink-50 dark:bg-pink-900/20 text-pink-700 dark:text-pink-300 rounded-lg text-sm font-medium">
-                                    <span className="w-2 h-2 bg-pink-500 dark:bg-pink-400 rounded-full mr-2"></span>
-                                    discussions: {day.breakdown.discussions}
+                                    Reviews: {day.breakdown.codeReviews}
                                   </span>
                                 )}
                               </div>
@@ -387,10 +381,9 @@ export default function History() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between pt-4 border-t border-border">
-                  <span className="text-muted-foreground">Current Streak</span>
-                  <span className="text-2xl font-bold text-orange-600 flex items-center">
-                    <Flame className="w-6 h-6 mr-1" />
-                    {data?.statistics.currentStreak || 0}
+                  <span className="text-muted-foreground">Longest Streak</span>
+                  <span className="text-2xl font-bold text-orange-600">
+                    {data?.statistics.longestStreak || 0} days
                   </span>
                 </div>
               </div>
@@ -407,16 +400,20 @@ export default function History() {
                   <div className="text-blue-100 text-sm">Total Commits</div>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold mb-1">{totalStats.totalPRs}</div>
-                  <div className="text-blue-100 text-sm">Pull Requests</div>
+                  <div className="text-4xl font-bold mb-1">{totalStats.totalPRsMerged}</div>
+                  <div className="text-blue-100 text-sm">PRs Merged</div>
+                </div>
+                <div>
+                  <div className="text-4xl font-bold mb-1">{totalStats.totalPRsOpened}</div>
+                  <div className="text-blue-100 text-sm">PRs Opened</div>
                 </div>
                 <div>
                   <div className="text-4xl font-bold mb-1">{totalStats.totalReviews}</div>
                   <div className="text-blue-100 text-sm">Code Reviews</div>
                 </div>
-                <div>
+                <div className="col-span-2">
                   <div className="text-4xl font-bold mb-1">{totalStats.totalIssues}</div>
-                  <div className="text-blue-100 text-sm">Issues Created</div>
+                  <div className="text-blue-100 text-sm">Issues Opened</div>
                 </div>
               </div>
             </div>
