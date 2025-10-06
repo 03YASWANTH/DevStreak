@@ -310,11 +310,13 @@ export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown
   });
 }
 
-// Update user's streak activity
+// Update user's streak activity - NOW HANDLES REAL-TIME STREAK UPDATES
 export async function updateUserStreak(userId: string, currentScore: number) {
   const today = getISTDateAtMidnight();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
 
-  // Get existing streak to add to current score
+  // Get existing streak
   const existingStreak = await prisma.streak.findUnique({
     where: { userId },
   });
@@ -324,18 +326,76 @@ export async function updateUserStreak(userId: string, currentScore: number) {
     ? existingStreak.currentScore + Math.round(currentScore)
     : Math.round(currentScore);
 
+  // Check if user has activity today (score > 0)
+  const hasActivityToday = Math.round(currentScore) > 0;
+
+  let newStreakCount = existingStreak?.streakCount || 0;
+  let newBestDays = existingStreak?.bestDays || 0;
+
+  // Only update streak if user has activity AND streak hasn't been set today
+  if (hasActivityToday) {
+    // Check yesterday's score to determine if streak continues
+    const yesterdayScore = await prisma.dailyScore.findUnique({
+      where: {
+        userId_date: {
+          userId,
+          date: yesterday,
+        },
+      },
+    });
+
+    // Get today's score to check if we already processed streak today
+    const todayScore = await prisma.dailyScore.findUnique({
+      where: {
+        userId_date: {
+          userId,
+          date: today,
+        },
+      },
+    });
+
+    // Only update streak if:
+    // 1. This is the first activity of the day (todayScore doesn't exist or was 0)
+    // 2. OR we're in the cron job and need to finalize
+    const shouldUpdateStreak = !existingStreak?.streakCount || 
+                               (existingStreak.streakCount === 0) ||
+                               (!todayScore || todayScore.score === 0);
+
+    if (shouldUpdateStreak) {
+      if (yesterdayScore && yesterdayScore.score > 0 && existingStreak && existingStreak.streakCount > 0) {
+        // Continue existing streak
+        newStreakCount = existingStreak.streakCount + 1;
+        console.log(`✅ User ${userId}: Streak continued (${newStreakCount} days)`);
+      } else {
+        // Start new streak
+        newStreakCount = 1;
+        console.log(`🆕 User ${userId}: New streak started`);
+      }
+
+      // Update best days
+      newBestDays = Math.max(newStreakCount, existingStreak?.bestDays || 0);
+    } else {
+      // Keep existing streak count (already set today)
+      newStreakCount = existingStreak?.streakCount || 0;
+      newBestDays = existingStreak?.bestDays || 0;
+      console.log(`📊 User ${userId}: Updating score, keeping streak at ${newStreakCount} days`);
+    }
+  }
+
   return await prisma.streak.upsert({
     where: { userId },
     update: {
       currentScore: cumulativeScore,
+      streakCount: newStreakCount,
+      bestDays: newBestDays,
       lastActive: today,
       updatedAt: new Date(),
     },
     create: {
       userId,
       currentScore: Math.round(currentScore),
-      streakCount: 0,
-      bestDays: 0,
+      streakCount: newStreakCount,
+      bestDays: newBestDays,
       lastActive: today,
     },
   });
@@ -390,7 +450,7 @@ export async function fetchAllUsersData() {
   return { successCount, failCount, totalUsers: users.length };
 }
 
-// Validate streaks for all users
+// Validate streaks for all users - RUNS AT END OF DAY
 export async function validateDailyStreaks() {
   console.log("🔍 Starting daily streak validation...");
 
@@ -405,7 +465,7 @@ export async function validateDailyStreaks() {
 
   let maintainedCount = 0;
   let brokenCount = 0;
-  let newStreaksCount = 0;
+  let alreadySetCount = 0;
 
   for (const userStreak of allStreaks) {
     try {
@@ -427,37 +487,17 @@ export async function validateDailyStreaks() {
         },
       });
 
-      let newStreakCount = 0;
-      let newBestDays = userStreak.bestDays || 0;
+      // If user has activity today and streak already set (> 0), don't change it
+      if (todayScore && todayScore.score > 0 && userStreak.streakCount > 0) {
+        alreadySetCount++;
+        console.log(
+          `✅ User ${userStreak.userId}: Streak already set (${userStreak.streakCount} days) - keeping it`
+        );
+        continue;
+      }
 
-      if (todayScore && todayScore.score > 0) {
-        if (
-          yesterdayScore &&
-          yesterdayScore.score > 0 &&
-          userStreak.streakCount > 0
-        ) {
-          newStreakCount = userStreak.streakCount + 1;
-          maintainedCount++;
-          console.log(
-            `✅ User ${userStreak.userId}: Streak continued (${newStreakCount} days)`
-          );
-        } else {
-          newStreakCount = 1;
-          newStreaksCount++;
-          console.log(`🆕 User ${userStreak.userId}: New streak started`);
-        }
-
-        newBestDays = Math.max(newStreakCount, userStreak.bestDays || 0);
-
-        await prisma.streak.update({
-          where: { userId: userStreak.userId },
-          data: {
-            streakCount: newStreakCount,
-            bestDays: newBestDays,
-            updatedAt: new Date(),
-          },
-        });
-      } else {
+      // If user has no activity today, break the streak
+      if (!todayScore || todayScore.score === 0) {
         if (userStreak.streakCount > 0) {
           brokenCount++;
           console.log(
@@ -473,6 +513,28 @@ export async function validateDailyStreaks() {
             updatedAt: new Date(),
           },
         });
+      } else {
+        // User has activity but streak not set yet (edge case)
+        let newStreakCount = 1;
+        if (yesterdayScore && yesterdayScore.score > 0 && userStreak.streakCount > 0) {
+          newStreakCount = userStreak.streakCount + 1;
+          maintainedCount++;
+        }
+
+        const newBestDays = Math.max(newStreakCount, userStreak.bestDays || 0);
+
+        await prisma.streak.update({
+          where: { userId: userStreak.userId },
+          data: {
+            streakCount: newStreakCount,
+            bestDays: newBestDays,
+            updatedAt: new Date(),
+          },
+        });
+
+        console.log(
+          `🔧 User ${userStreak.userId}: Streak finalized at end of day (${newStreakCount} days)`
+        );
       }
     } catch (error) {
       console.error(
@@ -483,14 +545,14 @@ export async function validateDailyStreaks() {
   }
 
   console.log(`\n📊 Streak Validation Summary:`);
-  console.log(`   ✅ Maintained: ${maintainedCount}`);
-  console.log(`   🆕 New Streaks: ${newStreaksCount}`);
+  console.log(`   ✅ Already Set (Kept): ${alreadySetCount}`);
+  console.log(`   🔧 Finalized: ${maintainedCount}`);
   console.log(`   ❌ Broken: ${brokenCount}`);
   console.log(`   📝 Total Processed: ${allStreaks.length}\n`);
 
   return {
-    maintainedCount,
-    newStreaksCount,
+    alreadySetCount,
+    finalizedCount: maintainedCount,
     brokenCount,
     totalProcessed: allStreaks.length,
   };
