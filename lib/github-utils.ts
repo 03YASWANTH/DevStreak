@@ -23,8 +23,9 @@ export interface ScoreBreakdown {
   issueScore: number;
   reviewScore: number;
   totalScore: number;
-   [key: string]: number;
+  [key: string]: number;
 }
+
 interface PullRequestNode {
   occurredAt: string;
   pullRequest: {
@@ -88,12 +89,43 @@ interface GitHubQueryResult {
   };
 }
 
-export interface GitHubData {
-  commits: number;
-  prsOpened: number;
-  prsMerged: number;
-  issuesOpened: number;
-  codeReviews: number;
+// Helper function to get IST date at midnight
+function getISTDateAtMidnight(date: Date = new Date()): Date {
+  // Convert to IST (UTC+5:30)
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  const istTime = new Date(date.getTime() + istOffset);
+  
+  // Set to midnight IST
+  const year = istTime.getUTCFullYear();
+  const month = istTime.getUTCMonth();
+  const day = istTime.getUTCDate();
+  
+  // Create date at midnight IST (stored as UTC)
+  return new Date(Date.UTC(year, month, day, 0, 0, 0, 0) - istOffset);
+}
+
+// Helper function to get UTC date range for today in IST
+function getISTDayInUTC(): { start: Date; end: Date } {
+  const now = new Date();
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  
+  // Get current time in IST
+  const istNow = new Date(now.getTime() + istOffset);
+  
+  // Get today's date in IST
+  const year = istNow.getUTCFullYear();
+  const month = istNow.getUTCMonth();
+  const day = istNow.getUTCDate();
+  
+  // Create IST midnight boundaries in UTC
+  const istMidnightStart = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
+  const istMidnightEnd = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
+  
+  // Convert to UTC (subtract IST offset)
+  const utcStart = new Date(istMidnightStart.getTime() - istOffset);
+  const utcEnd = new Date(istMidnightEnd.getTime() - istOffset);
+  
+  return { start: utcStart, end: utcEnd };
 }
 
 // Fetch GitHub activity for a specific user
@@ -106,30 +138,8 @@ export async function fetchGitHubData(
     },
   });
 
-  const now = new Date();
-  const todayStart = new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate(),
-      0,
-      0,
-      0,
-      0
-    )
-  );
-  const todayEnd = new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate(),
-      23,
-      59,
-      59,
-      999
-    )
-  );
-
+  // Get today's date range in UTC (covering IST today)
+  const { start: todayStart, end: todayEnd } = getISTDayInUTC();
   const todayStartISO = todayStart.toISOString();
   const todayEndISO = todayEnd.toISOString();
 
@@ -274,8 +284,10 @@ export function calculateScore(githubData: GitHubData): ScoreBreakdown {
 
 // Update or create daily score for today
 export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  // Get today's date at midnight in IST
+  const today = getISTDateAtMidnight();
+
+  console.log(`Upserting score for user ${userId} on date: ${today.toISOString()}`);
 
   return await prisma.dailyScore.upsert({
     where: {
@@ -286,22 +298,21 @@ export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown
     },
     update: {
       score: Math.round(breakdown.totalScore),
-       breakdown: breakdown,
+      breakdown: breakdown,
       updatedAt: new Date(),
     },
     create: {
       userId,
       date: today,
       score: Math.round(breakdown.totalScore),
-     breakdown: breakdown,
+      breakdown: breakdown,
     },
   });
 }
 
 // Update user's streak activity
 export async function updateUserStreak(userId: string, currentScore: number) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = getISTDateAtMidnight();
 
   // Get existing streak to add to current score
   const existingStreak = await prisma.streak.findUnique({
@@ -316,7 +327,7 @@ export async function updateUserStreak(userId: string, currentScore: number) {
   return await prisma.streak.upsert({
     where: { userId },
     update: {
-      currentScore: cumulativeScore, // Changed: now cumulative
+      currentScore: cumulativeScore,
       lastActive: today,
       updatedAt: new Date(),
     },
@@ -383,11 +394,12 @@ export async function fetchAllUsersData() {
 export async function validateDailyStreaks() {
   console.log("🔍 Starting daily streak validation...");
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
+  const today = getISTDateAtMidnight();
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
+
+  console.log(`Today (IST): ${today.toISOString()}`);
+  console.log(`Yesterday (IST): ${yesterday.toISOString()}`);
 
   const allStreaks = await prisma.streak.findMany();
 
@@ -457,7 +469,7 @@ export async function validateDailyStreaks() {
           where: { userId: userStreak.userId },
           data: {
             streakCount: 0,
-            currentScore: 0, // Add this line - reset cumulative score when streak breaks
+            currentScore: 0,
             updatedAt: new Date(),
           },
         });
