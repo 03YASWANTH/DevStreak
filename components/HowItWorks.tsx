@@ -10,8 +10,6 @@ import {
   Activity,
   Trophy,
   Github,
-  Linkedin,
-  Twitter,
   Zap,
   CheckCircle,
   ArrowRight,
@@ -40,16 +38,14 @@ const steps: Step[] = [
     description: "Create your account and link your developer platforms",
     icon: UserPlus,
     details: [
-      "Quick signup with email or GitHub",
-      "Connect GitHub, LinkedIn, and X (Twitter)",
+      "Quick signup with email ",
+      "Connect with GitHub",
       "Secure OAuth authentication",
       "One-time setup process"
     ],
     gradient: "bg-white/5",
     platforms: [
       { name: "GitHub", icon: Github, color: "text-foreground" },
-      { name: "LinkedIn", icon: Linkedin, color: "text-blue-600 dark:text-blue-400" },
-      { name: "X", icon: Twitter, color: "text-foreground" }
     ]
   },
   {
@@ -59,8 +55,8 @@ const steps: Step[] = [
     icon: Activity,
     details: [
       "Make GitHub commits or contributions",
-      "Share tech insights on LinkedIn",
-      "Post developer content on X",
+      "Do openSource",
+      "Build your profile",
       "Engage with the dev community"
     ],
     gradient: "bg-gradient-to-br from-orange-50 to-red-100/50 dark:from-orange-900/20 dark:to-red-800/30 "
@@ -73,7 +69,6 @@ const steps: Step[] = [
     details: [
       "Track daily progress automatically",
       "Get notifications for streak reminders",
-      "Use grace periods for missed days",
       "Unlock streak milestones and badges"
     ],
     gradient: "bg-gradient-to-br from-orange-50 to-red-100/50 dark:from-orange-900/20 dark:to-red-800/30"

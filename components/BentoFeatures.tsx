@@ -7,14 +7,15 @@ import {
   Zap,
   Target,
   TrendingUp,
-  Users,
   BarChart3,
   GitBranch,
-  Award,
-  Lightbulb,
-  Shield,
+  
   Sparkles,
   LucideIcon,
+  Trophy,
+  Bell,
+  LineChart,
+  Users,
 } from "lucide-react";
 
 // ✅ Define a type for features
@@ -29,50 +30,58 @@ interface Feature {
 
 const features: Feature[] = [
   {
-    title: "Multi-Platform Tracking",
+    title: "Cross-Platform Streaks",
     description:
-      "Track your coding streaks across GitHub, LinkedIn, Twitter, and Stack Overflow automatically.",
+      "Automatically track your daily activity from GitHub, LinkedIn, and Twitter to maintain your streak.",
     icon: GitBranch,
-    className: "md:col-span-2 md:row-span-2",
-    gradient: "bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/30",
-    glow: true,
+    className: "md:col-span-2 md:row-span-1",
+    gradient:
+      "bg-gradient-to-br from-blue-50 to-indigo-100/50 dark:from-blue-900/20 dark:to-indigo-800/30",
   },
   {
-    title: "Smart Analytics",
-    description: "Get insights into your productivity patterns and career growth.",
-    icon: BarChart3,
+    title: "Developer Leaderboard",
+    description:
+      "Compete with other developers globally and climb the leaderboard based on your consistency.",
+    icon: Trophy,
     className: "md:col-span-1 md:row-span-1",
-    gradient: "bg-gradient-to-br from-blue-50/80 to-blue-100/30 dark:from-blue-900/10 dark:to-blue-800/20",
+    gradient:
+      "bg-gradient-to-br from-indigo-50/80 to-blue-100/30 dark:from-blue-900/10 dark:to-indigo-800/20",
   },
   {
-    title: "Grace Periods",
-    description: "Missed a day? Complete micro-tasks to preserve your streak.",
-    icon: Shield,
+    title: "Smart Reminders",
+    description:
+      "Get automatic email reminders before your streak ends — never miss a day again.",
+    icon: Bell,
     className: "md:col-span-1 md:row-span-1",
-    gradient: "bg-gradient-to-br from-blue-100/30 to-blue-50/80 dark:from-blue-800/20 dark:to-blue-900/10",
+    gradient:
+      "bg-gradient-to-br from-blue-100/30 to-indigo-50/80 dark:from-blue-800/20 dark:to-indigo-900/10",
   },
   {
     title: "Team Competitions",
     description:
       "Form squads and compete with fellow developers in weekly challenges.",
     icon: Users,
-    className: "md:col-span-1 md:row-span-2",
-    gradient: "bg-gradient-to-br from-blue-50/80 to-blue-100/50 dark:from-blue-900/10 dark:to-blue-800/30",
-    glow: true,
-  },
-  {
-    title: "AI Suggestions",
-    description: "Get personalized recommendations for trending repos and topics.",
-    icon: Lightbulb,
     className: "md:col-span-2 md:row-span-1",
-    gradient: "bg-gradient-to-br from-blue-50/70 to-blue-100/60 dark:from-blue-900/15 dark:to-blue-800/25",
+    gradient:
+      "bg-gradient-to-br from-blue-50/80 to-indigo-100/50 dark:from-blue-900/10 dark:to-indigo-800/30",
   },
   {
-    title: "Achievement System",
-    description: "Unlock badges and milestones as you build your developer career.",
-    icon: Award,
+    title: "GitHub Insights",
+    description:
+      "Analyze your commit frequency, PRs, and contribution graph with visual stats.",
+    icon: BarChart3,
     className: "md:col-span-1 md:row-span-1",
-    gradient: "bg-gradient-to-br from-blue-100/40 to-blue-50/80 dark:from-blue-800/25 dark:to-blue-900/15",
+    gradient:
+      "bg-gradient-to-br from-indigo-100/40 to-blue-50/80 dark:from-blue-800/25 dark:to-indigo-900/15",
+  },
+  {
+    title: "Career Growth Dashboard",
+    description:
+      "View your overall progress — commits, social posts, and consistency trends over time.",
+    icon: LineChart,
+    className: "md:col-span-1 md:row-span-1",
+    gradient:
+      "bg-gradient-to-br from-blue-50 to-indigo-100/50 dark:from-blue-900/20 dark:to-indigo-800/30",
   },
 ];
 
@@ -213,9 +222,9 @@ export const BentoFeatures = () => {
           className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto"
         >
           {[
-            { icon: Zap, value: "5+", label: "Platforms" },
+            { icon: Zap, value: "1+", label: "Platforms" },
             { icon: Target, value: "24/7", label: "Tracking" },
-            { icon: TrendingUp, value: "AI", label: "Powered" },
+            { icon: TrendingUp, value: "UI", label: "Powered" },
             { icon: Sparkles, value: "Free", label: "To Start" },
           ].map((stat, index) => (
             <motion.div

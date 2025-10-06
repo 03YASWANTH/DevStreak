@@ -50,30 +50,41 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchStreakData = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch("/api/streak");
+  const fetchScore = async () => {
+    try {
+      const response = await axios.post("/api/score");
+      console.log("Score fetched:", response.data);
+    } catch (err) {
+      console.error("Error fetching score:", err);
+    }
+  };
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch streak data");
-        }
+  const fetchStreakData = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("/api/streak");
 
-        const result = await response.json();
-        setData(result);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "An error occurred");
-        console.error("Error fetching streak data:", err);
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        throw new Error("Failed to fetch streak data");
       }
-    };
-    
-    fetchScore();
-    fetchStreakData();
-   
-  }, []);
-  const fetchScore = async ()=>{ const response = await axios.post("/api/score");}
+
+      const result = await response.json();
+      setData(result);
+
+      // ✅ Call fetchScore AFTER streak data is ready
+      await fetchScore();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An error occurred");
+      console.error("Error fetching streak data:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchStreakData();
+}, []);
+
+ 
 
  
 
