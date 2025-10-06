@@ -58,15 +58,12 @@ async function handleReminders(request: NextRequest) {
 
     console.log('🔍 Starting streak reminder check...');
 
-    // Get today's date at midnight (start of day)
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Get tomorrow's date at midnight (end of today)
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    console.log(`📅 Checking for contributions on: ${today.toISOString()}`);
+    // Get the current date in UTC, then normalize to just the date part
+    const now = new Date();
+    const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    
+    console.log(`📅 Checking for contributions on: ${todayUTC.toISOString()}`);
+    console.log(`🕐 Current time: ${now.toISOString()}`);
 
     // Find all onboarded users with GitHub connected
     const allUsers = await prisma.user.findMany({
@@ -79,24 +76,69 @@ async function handleReminders(request: NextRequest) {
       include: {
         streak: true,
         dailyScores: {
-          where: {
-            date: {
-              gte: today,
-              lt: tomorrow,
-            },
+          orderBy: {
+            date: 'desc'
           },
+          take: 1, // Get only the most recent daily score
         },
       },
     });
 
     console.log(`👥 Total active users: ${allUsers.length}`);
 
-    // Filter users who have NO daily score for today and have a streak to maintain
-    const usersWithoutContribution = allUsers.filter((user) => {
-      const hasStreakToMaintain = user.streak && user.streak.streakCount > 0;
-      const hasNoScoreToday = user.dailyScores.length === 0;
+    // Log all users and their streak status
+    allUsers.forEach(user => {
+      console.log(`👤 User: ${user.email}`);
+      console.log(`   Streak Count: ${user.streak?.streakCount ?? 'No streak'}`);
+      console.log(`   Daily Scores: ${user.dailyScores.length}`);
+      if (user.dailyScores.length > 0) {
+        console.log(`   Last Score Date: ${user.dailyScores[0].date}`);
+        console.log(`   Last Score Value: ${user.dailyScores[0].score}`);
+      }
+    });
 
-      return hasStreakToMaintain && hasNoScoreToday;
+    // Filter users who need reminders
+    const usersWithoutContribution = allUsers.filter((user) => {
+      // If user has no daily scores at all, send reminder
+      if (user.dailyScores.length === 0) {
+        console.log(`⚠️  ${user.email}: No daily scores at all - needs reminder`);
+        return true;
+      }
+
+      const lastScore = user.dailyScores[0];
+      const createdAtDate = new Date(lastScore.createdAt);
+      
+      // Normalize the createdAt date to UTC date only (ignore time)
+      const createdAtDateUTC = new Date(Date.UTC(
+        createdAtDate.getUTCFullYear(), 
+        createdAtDate.getUTCMonth(), 
+        createdAtDate.getUTCDate()
+      ));
+
+      const isSameDay = createdAtDateUTC.getTime() === todayUTC.getTime();
+      
+      console.log(`📊 ${user.email}:`);
+      console.log(`   Created At: ${lastScore.createdAt} (normalized: ${createdAtDateUTC.toISOString()})`);
+      console.log(`   Score Date: ${lastScore.date}`);
+      console.log(`   Today UTC: ${todayUTC.toISOString()}`);
+      console.log(`   Same day: ${isSameDay}`);
+      console.log(`   Score: ${lastScore.score}`);
+      
+      // Check if they have a score record for today
+      if (isSameDay) {
+        // If they have a record for today but score is 0, send reminder
+        if (lastScore.score === 0) {
+          console.log(`   ⚠️  Has score record for today but score is 0 - needs reminder`);
+          return true;
+        }
+        // If they have a record for today with score > 0, no reminder needed
+        console.log(`   ✅ Already has score > 0 for today - no reminder needed`);
+        return false;
+      }
+      
+      // No score record for today at all, send reminder
+      console.log(`   ⚠️  No score for today - needs reminder`);
+      return true;
     });
 
     console.log(`📧 Users needing reminders: ${usersWithoutContribution.length}`);
@@ -131,7 +173,11 @@ async function handleReminders(request: NextRequest) {
     };
 
     for (const user of usersWithoutContribution) {
-      if (!user.streak) continue; // TypeScript guard
+      // Skip users without streak record
+      if (!user.streak) {
+        console.log(`⚠️  ${user.email}: No streak record - skipping`);
+        continue;
+      }
 
       try {
         console.log(
