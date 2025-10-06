@@ -49,9 +49,9 @@ export function SocialConnections() {
       return `${baseStyles} bg-green-600/80 text-white cursor-not-allowed`;
     }
     if (status === "connecting") {
-      return `${baseStyles} bg-gray-200 text-gray-700 cursor-not-allowed`;
+      return `${baseStyles} bg-muted text-muted-foreground cursor-not-allowed`;
     }
-    return `${baseStyles} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50`;
+    return `${baseStyles} border border-border bg-card text-foreground hover:bg-muted`;
   };
 
   const handleContinue = async () => {
@@ -61,7 +61,7 @@ export function SocialConnections() {
   if (!session) {
     return (
       <div className="w-full flex items-center justify-center p-8">
-        <p className="text-gray-600">Loading...</p>
+        <p className="text-muted-foreground">Loading...</p>
       </div>
     );
   }
@@ -86,7 +86,7 @@ export function SocialConnections() {
           className={`min-w-48 px-6 py-3 rounded-md font-medium transition-colors ${
             status === "connected"
               ? "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer" 
-              : "bg-gray-200 text-gray-500 cursor-not-allowed"
+              : "bg-muted text-muted-foreground cursor-not-allowed"
           }`}
         >
           {status === "connected" ? "Continue" : "Connect GitHub to continue"}

@@ -2,29 +2,33 @@
 
 import { Moon, Sun} from "lucide-react";
 import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const toggleTheme = () => {
-    if (theme === "light") {
+    if (resolvedTheme === "light") {
       setTheme("dark");
-    } else if (theme === "dark") {
-      setTheme("light");
     } else {
       setTheme("light");
     }
   };
 
   const getIcon = () => {
-    switch (theme) {
-      case "light":
-        return <Sun className="h-4 w-4" />;
-      case "dark":
-        return <Moon className="h-4 w-4" />;
-      default:
-        return <Sun className="h-4 w-4" />;
+    if (!mounted) {
+      return <span className="inline-block h-4 w-4 rounded-sm bg-foreground/20" />;
     }
+    return resolvedTheme === "dark" ? (
+      <Moon className="h-4 w-4" />
+    ) : (
+      <Sun className="h-4 w-4" />
+    );
   };
 
 

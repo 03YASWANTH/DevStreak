@@ -47,9 +47,9 @@ const steps: Step[] = [
     ],
     gradient: "bg-white/5",
     platforms: [
-      { name: "GitHub", icon: Github, color: "text-gray-800 dark:text-gray-200" },
+      { name: "GitHub", icon: Github, color: "text-foreground" },
       { name: "LinkedIn", icon: Linkedin, color: "text-blue-600 dark:text-blue-400" },
-      { name: "X", icon: Twitter, color: "text-gray-800 dark:text-gray-200" }
+      { name: "X", icon: Twitter, color: "text-foreground" }
     ]
   },
   {
@@ -95,7 +95,7 @@ const steps: Step[] = [
 
 const leaderboardData = [
   { rank: 1, name: "Alex Chen", streak: 247, icon: Crown, color: "text-yellow-500" },
-  { rank: 2, name: "Sarah Kim", streak: 198, icon: Medal, color: "text-gray-400" },
+  { rank: 2, name: "Sarah Kim", streak: 198, icon: Medal, color: "text-muted-foreground" },
   { rank: 3, name: "Mike Torres", streak: 156, icon: Medal, color: "text-amber-600" },
   { rank: 4, name: "Lisa Zhang", streak: 134, icon: Star, color: "text-blue-500" },
   { rank: 5, name: "You", streak: 89, icon: Target, color: "text-green-500" },
@@ -187,7 +187,7 @@ export default function HowItWorksSection() {
               }}
               className={index === 1 || index === 2 ? "lg:mt-12" : ""}
             >
-              <Card className={`bg-white/50 backdrop-blur-md dark:bg-card/50 p-8 border-border  dark:hover:border-blue-600 transition-all duration-300 group h-full  relative overflow-hidden hover:shadow-xl hover:shadow-blue-500/20 dark:hover:shadow-blue-500/10 hover:inset-shadow-2xs inset-shadow-blue-500 dark:shadow-inner-blue/10`}>
+              <Card className={`bg-card/60 backdrop-blur-md dark:bg-card/60 p-8 border-border dark:border-border transition-all duration-300 group h-full relative overflow-hidden hover:shadow-lg hover:shadow-blue-500/15 dark:hover:shadow-blue-500/10`}>
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                   style={{
                     background: "radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(59, 130, 246, 0.1), transparent 40%)",
@@ -221,7 +221,7 @@ export default function HowItWorksSection() {
                         <motion.div
                           key={idx}
                           whileHover={{ scale: 1.1, rotate: 5 }}
-                          className="flex items-center gap-2 px-3 py-2 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-gray-200/50 dark:border-gray-700/50"
+                          className="flex items-center gap-2 px-3 py-2 bg-card/70 rounded-lg border border-border"
                         >
                           <platform.icon className={`h-4 w-4 ${platform.color}`} />
                           <span className="text-sm font-medium text-foreground">
@@ -248,7 +248,7 @@ export default function HowItWorksSection() {
                       <motion.div
                         animate={{ x: [0, 5, 0] }}
                         transition={{ repeat: Infinity, duration: 2 }}
-                        className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center shadow-lg"
+                        className="w-8 h-8 bg-blue-500/80 dark:bg-blue-400/30 rounded-full flex items-center justify-center shadow-lg border border-border"
                       >
                         <ArrowRight className="h-4 w-4 text-white" />
                       </motion.div>
@@ -280,7 +280,7 @@ export default function HowItWorksSection() {
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <Card className="bg-gradient-to-br from-purple-50 to-pink-100/50 dark:from-purple-900/20 dark:to-pink-800/30 dark:bg-card/50 p-8 border-border">
+            <Card className="bg-gradient-to-br from-purple-50 to-pink-100/50 dark:from-purple-900/15 dark:to-pink-800/20 dark:bg-card/60 p-8 border-border">
               <div className="space-y-4">
                 {leaderboardData.map((user, index) => (
                   <motion.div
@@ -290,7 +290,7 @@ export default function HowItWorksSection() {
                     className={`flex items-center justify-between p-4 rounded-xl transition-all duration-200 ${
                       user.name === "You" 
                         ? "bg-blue-100 dark:bg-blue-900/30 border-2 border-blue-300 dark:border-blue-600" 
-                        : "bg-white/60 dark:bg-gray-800/60 hover:bg-white/80 dark:hover:bg-gray-800/80"
+                        : "bg-card/60 hover:bg-card/80 border border-border"
                     }`}
                   >
                     <div className="flex items-center gap-4">

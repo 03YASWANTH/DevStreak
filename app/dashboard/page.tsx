@@ -13,6 +13,7 @@ import {
 import { NavBar } from "@/components/Navbar";
 import { ShareModal } from "@/components/ShareModal";
 import Image from "next/image";
+import axios from "axios";
 
 interface StreakData {
   currentScore: number;
@@ -67,9 +68,14 @@ export default function Dashboard() {
         setLoading(false);
       }
     };
-
+    
+    fetchScore();
     fetchStreakData();
+   
   }, []);
+  const fetchScore = async ()=>{ const response = await axios.post("/api/score");}
+
+ 
 
   const achievements = [
     {
@@ -128,10 +134,10 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full bg-white flex items-center justify-center">
+      <div className="min-h-screen w-full bg-background flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-500 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading your streak data...</p>
+          <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading your streak data...</p>
         </div>
       </div>
     );
@@ -139,10 +145,10 @@ export default function Dashboard() {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen w-full bg-white flex items-center justify-center">
+      <div className="min-h-screen w-full bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="text-red-500 text-xl mb-2">⚠️</div>
-          <p className="text-gray-600">{error || "Failed to load data"}</p>
+          <div className="text-destructive text-xl mb-2">⚠️</div>
+          <p className="text-muted-foreground">{error || "Failed to load data"}</p>
         </div>
       </div>
     );
@@ -151,12 +157,12 @@ export default function Dashboard() {
   const consistencyRate = Math.round((data.streak.streakCount / 25) * 100);
 
   return (
-    <div className="min-h-screen w-full bg-white relative overflow-hidden">
+    <div className="min-h-screen w-full bg-background relative overflow-hidden">
       <div
         className="absolute inset-0 z-0"
         style={{
-          background: "#ffffff",
-          backgroundImage: `radial-gradient(circle at top center, rgba(59, 130, 246, 0.5),transparent 70%)`,
+          background: "transparent",
+          backgroundImage: `radial-gradient(circle at top center, color-mix(in oklch, var(--primary) 30%, transparent), transparent 70%)`,
         }}
       />
 
@@ -168,16 +174,16 @@ export default function Dashboard() {
           <div className="mb-12">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-gray-900 mb-3">
+                <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-foreground mb-3">
                   Good evening, {data.user.name || "Developer"} 👋
                 </h1>
-                <p className="sm:text-lg lg:text-xl text-gray-600">
+                <p className="sm:text-lg lg:text-xl text-muted-foreground">
                   You&apos;re on fire! Keep up the amazing work.
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-sm text-gray-500 mb-1">Current Time</div>
-                <div className="text-2xl font-bold text-gray-900">
+                <div className="text-sm text-muted-foreground mb-1">Current Time</div>
+                <div className="text-2xl font-bold text-foreground">
                   {new Date().toLocaleTimeString("en-US", {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -191,14 +197,14 @@ export default function Dashboard() {
           <div className="grid grid-cols-12 gap-6 mb-6">
             {/* Streak Card - Large */}
             <div className="col-span-12 lg:col-span-8">
-              <div className="relative bg-gradient-to-br from-blue-400 to-pink-800 opacity-90 rounded-xl p-10 text-white overflow-hidden shadow-xl">
+              <div className="relative bg-gradient-to-br from-blue-500 to-pink-600 opacity-90 rounded-xl p-10 text-white overflow-hidden shadow-xl">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
 
                 <div className="relative z-10">
                   <div className="flex items-start justify-between mb-12">
                     <div>
-                      <div className="flex items-center space-x-2 text-gray-400 text-sm mb-3">
+                      <div className="flex items-center space-x-2 text-muted-foreground text-sm mb-3">
                         <Flame className="w-4 h-4 text-yellow-300" />
                         <span className="text-yellow-300">CURRENT STREAK</span>
                       </div>
@@ -206,7 +212,7 @@ export default function Dashboard() {
                         <span className="text-4xl lg:text-8xl font-bold">
                           {data.streak.streakCount}
                         </span>
-                        <span className="text-3xl text-gray-400">days</span>
+                        <span className="text-3xl text-muted-foreground">days</span>
                       </div>
                     </div>
                     <button
@@ -249,10 +255,10 @@ export default function Dashboard() {
 
             {/* Activity This Week */}
             <div className="col-span-12 lg:col-span-4">
-              <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 h-full">
+              <div className="bg-card/70 dark:bg-card/60 rounded-3xl p-8 shadow-xl border border-border h-full">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-bold text-gray-900">This Week</h3>
-                  <Calendar className="w-5 h-5 text-gray-400" />
+                  <h3 className="text-lg font-bold text-foreground">This Week</h3>
+                  <Calendar className="w-5 h-5 text-muted-foreground" />
                 </div>
 
                 <div className="space-y-3 mb-6">
@@ -261,28 +267,28 @@ export default function Dashboard() {
                       key={idx}
                       className="flex items-center justify-between"
                     >
-                      <span className="text-sm font-medium text-gray-600 w-12">
+                      <span className="text-sm font-medium text-muted-foreground w-12">
                         {day.day}
                       </span>
-                      <div className="flex-1 mx-3 h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="flex-1 mx-3 h-2 bg-muted rounded-full overflow-hidden">
                         <div
                           className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all"
                           style={{ width: `${(day.score / 30) * 100}%` }}
                         ></div>
                       </div>
-                      <span className="text-sm font-bold text-gray-900 w-8 text-right">
+                      <span className="text-sm font-bold text-foreground w-8 text-right">
                         {day.score}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-6 border-t border-gray-100">
+                <div className="pt-6 border-t border-border/70">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       Weekly Average
                     </span>
-                    <span className="text-2xl font-bold text-gray-900">
+                    <span className="text-2xl font-bold text-foreground">
                       {data.weeklyAverage}
                     </span>
                   </div>
@@ -295,17 +301,17 @@ export default function Dashboard() {
           <div className="grid grid-cols-12 gap-6">
             {/* Achievements */}
             <div className="col-span-12 lg:col-span-8">
-              <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
+              <div className="bg-card/70 dark:bg-card/60 rounded-3xl p-8 shadow-xl border border-border">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900">
+                    <h3 className="text-2xl font-bold text-foreground">
                       Achievements
                     </h3>
-                    <p className="text-gray-500 text-sm mt-1">
+                    <p className="text-muted-foreground text-sm mt-1">
                       Unlock badges as you build your streak
                     </p>
                   </div>
-                  <Award className="w-6 h-6 text-gray-400" />
+                  <Award className="w-6 h-6 text-muted-foreground" />
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -316,8 +322,8 @@ export default function Dashboard() {
                         key={achievement.id}
                         className={`relative rounded-2xl p-6 text-center transition-all ${
                           achievement.unlocked
-                            ? "bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200"
-                            : "bg-gray-50 border-2 border-gray-200 opacity-50"
+                            ? "bg-gradient-to-br from-blue-50/70 to-indigo-50/70 dark:from-blue-900/10 dark:to-indigo-900/10 border-2 border-blue-200 dark:border-blue-900/40"
+                            : "bg-muted border-2 border-border opacity-80"
                         }`}
                       >
                         <div
@@ -325,10 +331,10 @@ export default function Dashboard() {
                         >
                           <IconComponent className="w-7 h-7 text-white" />
                         </div>
-                        <div className="font-bold text-gray-900 text-sm mb-1">
+                        <div className="font-bold text-foreground text-sm mb-1">
                           {achievement.title}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-muted-foreground">
                           {achievement.desc}
                         </div>
                         {achievement.unlocked && (
@@ -412,18 +418,18 @@ export default function Dashboard() {
               </div>
 
               {/* Consistency Score */}
-              <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-200">
+              <div className="bg-card/70 dark:bg-card/60 rounded-2xl p-8 shadow-xl border border-border">
                 <div className="flex items-center justify-between mb-4">
                   <TrendingUp className="w-10 h-10 text-green-500" />
-                  <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">
+                  <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full font-semibold">
                     Excellent
                   </span>
                 </div>
-                <div className="text-4xl font-bold text-gray-900 mb-2">
+                <div className="text-4xl font-bold text-foreground mb-2">
                   {consistencyRate}%
                 </div>
-                <div className="text-gray-500 mb-4">Consistency Rate</div>
-                <p className="text-sm text-gray-600">
+                <div className="text-muted-foreground mb-4">Consistency Rate</div>
+                <p className="text-sm text-muted-foreground">
                   You&apos;ve been active {data.streak.streakCount} out of 25
                   days this month
                 </p>

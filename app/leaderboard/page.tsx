@@ -44,7 +44,7 @@ const getRankIcon = (rank: number) => {
     case 1:
       return { icon: Trophy, color: "text-yellow-400", bgColor: "bg-yellow-50 dark:bg-yellow-900/20" };
     case 2:
-      return { icon: Medal, color: "text-gray-400", bgColor: "bg-gray-50 dark:bg-gray-800/20" };
+      return { icon: Medal, color: "text-muted-foreground", bgColor: "bg-muted dark:bg-muted/20" };
     case 3:
       return { icon: Medal, color: "text-orange-400", bgColor: "bg-orange-50 dark:bg-orange-900/20" };
     default:
@@ -98,7 +98,7 @@ export default function Leaderboard() {
   }
 
   return (
-    <div className="">
+    <div className="min-h-screen bg-background text-foreground">
       <NavBar />
       <motion.div variants={itemVariants} initial="hidden" animate="visible" className="w-full max-w-7xl mx-auto px-6 lg:px-8 py-12">
         <div className="">
@@ -124,7 +124,7 @@ export default function Leaderboard() {
                       ? "bg-blue-100 dark:bg-blue-900/30 border-2 border-blue-300 dark:border-blue-600"
                       : user.rank <= 3
                       ? `${bgColor} border-2 border-${color.split('-')[1]}-200 dark:border-${color.split('-')[1]}-800`
-                      : "bg-white/60 dark:bg-gray-800/60 hover:bg-white/80 dark:hover:bg-gray-800/80"
+                      : "bg-card/60 hover:bg-card/80 border border-border"
                   }`}
                 >
                   <div className="flex items-center gap-4 flex-1">
