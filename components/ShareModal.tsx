@@ -16,7 +16,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
   const [generating, setGenerating] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const generateImage = async (): Promise<string | null> => {
+  const generateImage = async (): Promise<Blob | null> => {
     if (!canvasRef.current) return null;
 
     setGenerating(true);
@@ -25,49 +25,79 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       const ctx = canvas.getContext('2d');
       if (!ctx) return null;
 
-      // Set canvas size
       canvas.width = 1200;
       canvas.height = 630;
 
-      // Create vibrant mesh gradient background
-      const gradient = ctx.createLinearGradient(0, 0, 1200, 630);
-      gradient.addColorStop(0, '#667eea');
-      gradient.addColorStop(0.3, '#764ba2');
-      gradient.addColorStop(0.5, '#f093fb');
-      gradient.addColorStop(0.7, '#4facfe');
-      gradient.addColorStop(1, '#00f2fe');
-      ctx.fillStyle = gradient;
+      // Dark premium background
+      const bgGradient = ctx.createRadialGradient(600, 315, 0, 600, 315, 800);
+      bgGradient.addColorStop(0, '#0f172a');
+      bgGradient.addColorStop(0.5, '#0a0e1a');
+      bgGradient.addColorStop(1, '#020617');
+      ctx.fillStyle = bgGradient;
       ctx.fillRect(0, 0, 1200, 630);
 
-      // Add gradient overlay for depth
-      const overlay = ctx.createRadialGradient(600, 315, 0, 600, 315, 800);
-      overlay.addColorStop(0, 'rgba(255, 255, 255, 0.1)');
-      overlay.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
-      ctx.fillStyle = overlay;
-      ctx.fillRect(0, 0, 1200, 630);
-
-      // Add soft noise texture effect
-      ctx.globalAlpha = 0.03;
-      for (let i = 0; i < 5000; i++) {
-        const x = Math.random() * 1200;
-        const y = Math.random() * 630;
-        ctx.fillStyle = Math.random() > 0.5 ? '#ffffff' : '#000000';
-        ctx.fillRect(x, y, 1, 1);
+      // Subtle grid pattern
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.1)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 1200; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 630);
+        ctx.stroke();
       }
-      ctx.globalAlpha = 1;
+      for (let i = 0; i < 630; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(1200, i);
+        ctx.stroke();
+      }
 
-      // Draw glass-morphism card
-      const cardX = 80;
-      const cardY = 80;
-      const cardWidth = 1040;
-      const cardHeight = 470;
-      const radius = 32;
+      // Ambient glow spots
+      const glow1 = ctx.createRadialGradient(200, 150, 0, 200, 150, 300);
+      glow1.addColorStop(0, 'rgba(99, 102, 241, 0.15)');
+      glow1.addColorStop(1, 'rgba(99, 102, 241, 0)');
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0, 0, 1200, 630);
 
-      // Card backdrop blur effect (simulated with gradient)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-      ctx.shadowBlur = 40;
-      ctx.shadowOffsetY = 20;
+      const glow2 = ctx.createRadialGradient(1000, 480, 0, 1000, 480, 300);
+      glow2.addColorStop(0, 'rgba(168, 85, 247, 0.15)');
+      glow2.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // 3D Card setup
+      const cardX = 100;
+      const cardY = 60;
+      const cardWidth = 1000;
+      const cardHeight = 510;
+      const radius = 24;
+
+      // 3D shadow layers
+      for (let i = 0; i < 8; i++) {
+        const offset = i * 2;
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.1 - i * 0.01})`;
+        ctx.beginPath();
+        ctx.moveTo(cardX + radius + offset, cardY + offset);
+        ctx.lineTo(cardX + cardWidth - radius + offset, cardY + offset);
+        ctx.quadraticCurveTo(cardX + cardWidth + offset, cardY + offset, cardX + cardWidth + offset, cardY + radius + offset);
+        ctx.lineTo(cardX + cardWidth + offset, cardY + cardHeight - radius + offset);
+        ctx.quadraticCurveTo(cardX + cardWidth + offset, cardY + cardHeight + offset, cardX + cardWidth - radius + offset, cardY + cardHeight + offset);
+        ctx.lineTo(cardX + radius + offset, cardY + cardHeight + offset);
+        ctx.quadraticCurveTo(cardX + offset, cardY + cardHeight + offset, cardX + offset, cardY + cardHeight - radius + offset);
+        ctx.lineTo(cardX + offset, cardY + radius + offset);
+        ctx.quadraticCurveTo(cardX + offset, cardY + offset, cardX + radius + offset, cardY + offset);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Premium gradient card
+      const cardGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
+      cardGradient.addColorStop(0, 'rgba(99, 102, 241, 0.95)');
+      cardGradient.addColorStop(0.3, 'rgba(139, 92, 246, 0.95)');
+      cardGradient.addColorStop(0.6, 'rgba(168, 85, 247, 0.95)');
+      cardGradient.addColorStop(1, 'rgba(217, 70, 239, 0.95)');
+      
+      ctx.fillStyle = cardGradient;
       ctx.beginPath();
       ctx.moveTo(cardX + radius, cardY);
       ctx.lineTo(cardX + cardWidth - radius, cardY);
@@ -80,113 +110,111 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       ctx.quadraticCurveTo(cardX, cardY, cardX + radius, cardY);
       ctx.closePath();
       ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
 
-      // Card border with subtle glow
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      // Glossy overlay
+      const glossGradient = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardHeight / 2);
+      glossGradient.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+      glossGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glossGradient;
+      ctx.beginPath();
+      ctx.moveTo(cardX + radius, cardY);
+      ctx.lineTo(cardX + cardWidth - radius, cardY);
+      ctx.quadraticCurveTo(cardX + cardWidth, cardY, cardX + cardWidth, cardY + radius);
+      ctx.lineTo(cardX + cardWidth, cardY + cardHeight / 2);
+      ctx.lineTo(cardX, cardY + cardHeight / 2);
+      ctx.lineTo(cardX, cardY + radius);
+      ctx.quadraticCurveTo(cardX, cardY, cardX + radius, cardY);
+      ctx.closePath();
+      ctx.fill();
 
-      // Draw logo with icon
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 32px sans-serif';
-      ctx.fillText('🔥', 120, 150);
-      
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText('DevStreak', 170, 145);
-
-      // Draw username with subtle styling
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.font = '20px sans-serif';
-      ctx.fillText(`@${userName}`, 120, 185);
-
-      // Main streak section - centered and prominent
-      const centerX = 600;
-      const centerY = 320;
-
-      // Flame emoji
-      ctx.font = '100px sans-serif';
-      ctx.fillText('🔥', centerX - 180, centerY);
-
-      // Streak number with glow
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 140px sans-serif';
+      // Glowing border
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 2;
       ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-      ctx.shadowBlur = 30;
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.moveTo(cardX + radius, cardY);
+      ctx.lineTo(cardX + cardWidth - radius, cardY);
+      ctx.quadraticCurveTo(cardX + cardWidth, cardY, cardX + cardWidth, cardY + radius);
+      ctx.lineTo(cardX + cardWidth, cardY + cardHeight - radius);
+      ctx.quadraticCurveTo(cardX + cardWidth, cardY + cardHeight, cardX + cardWidth - radius, cardY + cardHeight);
+      ctx.lineTo(cardX + radius, cardY + cardHeight);
+      ctx.quadraticCurveTo(cardX, cardY + cardHeight, cardX, cardY + cardHeight - radius);
+      ctx.lineTo(cardX, cardY + radius);
+      ctx.quadraticCurveTo(cardX, cardY, cardX + radius, cardY);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Logo and branding
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.fillText('🔥', 140, 125);
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillText('DevStreak', 195, 120);
+      ctx.font = '18px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.fillText(`@${userName}`, 140, 155);
+
+      // Main streak display
+      const centerX = 600;
+      const centerY = 300;
+
+      ctx.font = '120px sans-serif';
+      ctx.fillText('🔥', centerX - 210, centerY - 10);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 160px sans-serif';
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+      ctx.shadowBlur = 40;
       ctx.fillText(streak.streakCount.toString(), centerX - 30, centerY);
       ctx.shadowBlur = 0;
 
-      // "Day Streak" text
-      ctx.font = 'bold 36px sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.fillText('Day Streak', centerX - 30, centerY + 50);
+      ctx.font = 'bold 38px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.fillText('Day Streak', centerX - 30, centerY + 55);
 
-      // Stats cards - glass morphism style
-      const startX = 120;
-      const startY = 410;
-      const cardW = 300;
-      const cardH = 100;
-      const gap = 40;
-      const cardRadius = 20;
+      // Stats cards
+      const statsY = 440;
+      const statWidth = 280;
+      const statHeight = 95;
+      const statGap = 50;
+      const statRadius = 16;
 
-      const drawGlassCard = (x: number, y: number) => {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      const drawStatCard = (x: number, value: string, label: string) => {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.beginPath();
-        ctx.moveTo(x + cardRadius, y);
-        ctx.lineTo(x + cardW - cardRadius, y);
-        ctx.quadraticCurveTo(x + cardW, y, x + cardW, y + cardRadius);
-        ctx.lineTo(x + cardW, y + cardH - cardRadius);
-        ctx.quadraticCurveTo(x + cardW, y + cardH, x + cardW - cardRadius, y + cardH);
-        ctx.lineTo(x + cardRadius, y + cardH);
-        ctx.quadraticCurveTo(x, y + cardH, x, y + cardH - cardRadius);
-        ctx.lineTo(x, y + cardRadius);
-        ctx.quadraticCurveTo(x, y, x + cardRadius, y);
+        ctx.moveTo(x + statRadius, statsY);
+        ctx.lineTo(x + statWidth - statRadius, statsY);
+        ctx.quadraticCurveTo(x + statWidth, statsY, x + statWidth, statsY + statRadius);
+        ctx.lineTo(x + statWidth, statsY + statHeight - statRadius);
+        ctx.quadraticCurveTo(x + statWidth, statsY + statHeight, x + statWidth - statRadius, statsY + statHeight);
+        ctx.lineTo(x + statRadius, statsY + statHeight);
+        ctx.quadraticCurveTo(x, statsY + statHeight, x, statsY + statHeight - statRadius);
+        ctx.lineTo(x, statsY + statRadius);
+        ctx.quadraticCurveTo(x, statsY, x + statRadius, statsY);
         ctx.closePath();
         ctx.fill();
 
-        // Border
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 44px sans-serif';
+        ctx.fillText(value, x + 18, statsY + 48);
+        ctx.font = '16px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillText(label, x + 18, statsY + 72);
       };
 
-      // Card 1 - Total Points
-      drawGlassCard(startX, startY);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(streak.currentScore.toString(), startX + 20, startY + 48);
-      ctx.font = '18px sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.fillText('Total Points', startX + 20, startY + 75);
-
-      // Card 2 - Best Streak
-      drawGlassCard(startX + cardW + gap, startY);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(streak.bestDays.toString(), startX + cardW + gap + 20, startY + 48);
-      ctx.font = '18px sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.fillText('Best Streak', startX + cardW + gap + 20, startY + 75);
-
-      // Card 3 - Ranking
-      drawGlassCard(startX + (cardW + gap) * 2, startY);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText('Top 5%', startX + (cardW + gap) * 2 + 20, startY + 48);
-      ctx.font = '18px sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.fillText('Ranking', startX + (cardW + gap) * 2 + 20, startY + 75);
+      drawStatCard(140, streak.currentScore.toString(), 'Total Points');
+      drawStatCard(140 + statWidth + statGap, streak.bestDays.toString(), 'Best Streak');
+      drawStatCard(140 + (statWidth + statGap) * 2, 'Top 5%', 'Ranking');
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => {
-          if (blob) {
-            const url = URL.createObjectURL(blob);
-            resolve(url);
-          } else {
-            resolve(null);
-          }
+          resolve(blob);
         }, 'image/png');
       });
     } catch (error) {
@@ -198,9 +226,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
   };
 
   const downloadImage = async () => {
-    const url = await generateImage();
-    if (!url) return;
+    const blob = await generateImage();
+    if (!blob) return;
 
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.download = `devstreak-${userName}-${streak.streakCount}days.png`;
     link.href = url;
@@ -209,11 +238,25 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
   };
 
   const shareToTwitter = async () => {
-    const url = await generateImage();
-    if (!url) return;
+    const blob = await generateImage();
+    if (!blob) return;
 
+    const file = new File([blob], `devstreak-${userName}-${streak.streakCount}days.png`, { type: 'image/png' });
     const text = `🔥 I've maintained a ${streak.streakCount}-day coding streak on DevStreak!\n\n📊 Total: ${streak.currentScore} points\n🏆 Best: ${streak.bestDays} days\n👤 @${userName}\n\n#DevStreak #CodingStreak #100DaysOfCode #CodeDaily`;
     
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          text: text,
+          files: [file]
+        });
+        return;
+      } catch (err) {
+        console.log('Share cancelled or failed:', err);
+      }
+    }
+    
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.download = `devstreak-${userName}-${streak.streakCount}days.png`;
     link.href = url;
@@ -222,19 +265,32 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
     setTimeout(() => {
       const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
       window.open(tweetUrl, '_blank');
+      URL.revokeObjectURL(url);
     }, 500);
-    
-    URL.revokeObjectURL(url);
   };
 
   const shareToLinkedIn = async () => {
-    const url = await generateImage();
-    if (!url) return;
+    const blob = await generateImage();
+    if (!blob) return;
 
+    const file = new File([blob], `devstreak-${userName}-${streak.streakCount}days.png`, { type: 'image/png' });
     const text = `🔥 I've maintained a ${streak.streakCount}-day coding streak on DevStreak!\n\n📊 Total Points: ${streak.currentScore}\n🏆 Best Streak: ${streak.bestDays} days\n👤 ${userName}\n\nConsistency is key to growth! 💪\n\n#DevStreak #CodingStreak #DeveloperLife #ContinuousLearning`;
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          text: text,
+          files: [file]
+        });
+        return;
+      } catch (err) {
+        console.log('Share cancelled or failed:', err);
+      }
+    }
 
     navigator.clipboard.writeText(text);
     
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.download = `devstreak-${userName}-${streak.streakCount}days.png`;
     link.href = url;
@@ -242,19 +298,32 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
 
     setTimeout(() => {
       window.open('https://www.linkedin.com/feed/', '_blank');
+      URL.revokeObjectURL(url);
     }, 500);
-    
-    URL.revokeObjectURL(url);
   };
 
   const shareToFacebook = async () => {
-    const url = await generateImage();
-    if (!url) return;
+    const blob = await generateImage();
+    if (!blob) return;
 
+    const file = new File([blob], `devstreak-${userName}-${streak.streakCount}days.png`, { type: 'image/png' });
     const text = `🔥 I've maintained a ${streak.streakCount}-day coding streak on DevStreak!\n\n📊 Total: ${streak.currentScore} points | 🏆 Best: ${streak.bestDays} days\n\n#DevStreak #CodingStreak #DeveloperLife`;
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          text: text,
+          files: [file]
+        });
+        return;
+      } catch (err) {
+        console.log('Share cancelled or failed:', err);
+      }
+    }
 
     navigator.clipboard.writeText(text);
 
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.download = `devstreak-${userName}-${streak.streakCount}days.png`;
     link.href = url;
@@ -262,28 +331,43 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
 
     setTimeout(() => {
       window.open('https://www.facebook.com/', '_blank');
+      URL.revokeObjectURL(url);
     }, 500);
-    
-    URL.revokeObjectURL(url);
   };
 
   const shareToWhatsApp = async () => {
-    const url = await generateImage();
-    
+    const blob = await generateImage();
     const text = `🔥 I've maintained a ${streak.streakCount}-day coding streak on DevStreak!\n\n📊 Total: ${streak.currentScore} points\n🏆 Best: ${streak.bestDays} days\n👤 @${userName}\n\nCheck out my progress!`;
     const encodedText = encodeURIComponent(text);
     
-    if (url) {
+    if (blob) {
+      const file = new File([blob], `devstreak-${userName}-${streak.streakCount}days.png`, { type: 'image/png' });
+      
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            text: text,
+            files: [file]
+          });
+          return;
+        } catch (err) {
+          console.log('Share cancelled or failed:', err);
+        }
+      }
+      
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.download = `devstreak-${userName}-${streak.streakCount}days.png`;
       link.href = url;
       link.click();
-      URL.revokeObjectURL(url);
-    }
-    
-    setTimeout(() => {
+      
+      setTimeout(() => {
+        window.open(`https://wa.me/?text=${encodedText}`, '_blank');
+        URL.revokeObjectURL(url);
+      }, 500);
+    } else {
       window.open(`https://wa.me/?text=${encodedText}`, '_blank');
-    }, 500);
+    }
   };
 
   const copyToClipboard = () => {
@@ -435,7 +519,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
 
           <div className="mt-5 p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl border border-blue-200 dark:border-blue-500/20">
             <p className="text-xs text-blue-700 dark:text-blue-300">
-              <span className="font-semibold">💡 Pro tip:</span> Click any platform to download your card and open the share page!
+              <span className="font-semibold">💡 Pro tip:</span> On mobile, the image shares directly with text. On desktop, it downloads automatically for you to upload!
             </p>
           </div>
         </div>
