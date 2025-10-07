@@ -453,6 +453,7 @@ export default function Dashboard() {
         {showShareModal && (
           <ShareModal
             streak={data.streak}
+            userName={data.user.githubUsername}
             onClose={() => setShowShareModal(false)}
           />
         )}

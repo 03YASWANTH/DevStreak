@@ -7,7 +7,7 @@ interface ShareModalProps {
     currentScore: number;
     bestDays: number;
   };
-  userName?: string;
+  userName?: string| null;
   onClose: () => void;
 }
 
@@ -15,6 +15,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
   const [copied, setCopied] = useState(false);
   const [generating, setGenerating] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const logo = new Image();
+  logo.src = '/Logo.png'; 
 
   const generateImage = async (): Promise<Blob | null> => {
     if (!canvasRef.current) return null;
@@ -37,7 +39,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       ctx.fillRect(0, 0, 1200, 630);
 
       // Subtle grid pattern
-      ctx.strokeStyle = 'rgba(71, 85, 105, 0.1)';
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
       ctx.lineWidth = 1;
       for (let i = 0; i < 1200; i += 40) {
         ctx.beginPath();
@@ -92,10 +94,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
 
       // Premium gradient card
       const cardGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
-      cardGradient.addColorStop(0, 'rgba(99, 102, 241, 0.95)');
-      cardGradient.addColorStop(0.3, 'rgba(139, 92, 246, 0.95)');
-      cardGradient.addColorStop(0.6, 'rgba(168, 85, 247, 0.95)');
-      cardGradient.addColorStop(1, 'rgba(217, 70, 239, 0.95)');
+      cardGradient.addColorStop(0, 'rgba(13, 17, 23, 0.95)');      
+      cardGradient.addColorStop(0.3, 'rgba(22, 27, 34, 0.95)');   
+      cardGradient.addColorStop(0.6, 'rgba(33, 38, 45, 0.95)');    
+      cardGradient.addColorStop(1, 'rgba(48, 54, 61, 0.95)');      
       
       ctx.fillStyle = cardGradient;
       ctx.beginPath();
@@ -149,7 +151,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       // Logo and branding
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 36px sans-serif';
-      ctx.fillText('🔥', 140, 125);
+      ctx.drawImage(logo, 140, 90, 60, 60);
       ctx.font = 'bold 32px sans-serif';
       ctx.fillText('DevStreak', 195, 120);
       ctx.font = '18px sans-serif';
