@@ -93,11 +93,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       }
 
       // Premium gradient card
-      const cardGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
-      cardGradient.addColorStop(0, 'rgba(13, 17, 23, 0.95)');      
-      cardGradient.addColorStop(0.3, 'rgba(22, 27, 34, 0.95)');   
-      cardGradient.addColorStop(0.6, 'rgba(33, 38, 45, 0.95)');    
-      cardGradient.addColorStop(1, 'rgba(48, 54, 61, 0.95)');      
+     const cardGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
+      cardGradient.addColorStop(0, 'rgba(99, 102, 241, 0.95)');
+      cardGradient.addColorStop(0.3, 'rgba(139, 92, 246, 0.95)');
+      cardGradient.addColorStop(0.6, 'rgba(168, 85, 247, 0.95)');
+      cardGradient.addColorStop(1, 'rgba(217, 70, 239, 0.95)');     
       
       ctx.fillStyle = cardGradient;
       ctx.beginPath();
@@ -151,7 +151,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       // Logo and branding
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 36px sans-serif';
-      ctx.drawImage(logo, 140, 90, 60, 60);
+      ctx.drawImage(logo, 140, 90, 30, 30);
       ctx.font = 'bold 32px sans-serif';
       ctx.fillText('DevStreak', 195, 120);
       ctx.font = '18px sans-serif';
