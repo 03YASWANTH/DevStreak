@@ -33,7 +33,7 @@ interface UserData {
   name: string;
   email: string;
   avatarUrl: string | null;
-  githubUsername: string | null;
+  githubUsername: string ;
 }
 
 interface DashboardData {
