@@ -8,7 +8,7 @@ interface ShareModalProps {
     currentScore: number;
     bestDays: number;
   };
-  userName?: string;
+  userName?: string ;
   onClose: () => void;
 }
 
@@ -27,6 +27,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
         scale: 2,
         logging: false,
         useCORS: true,
+        allowTaint: true,
       });
 
       return new Promise((resolve) => {
@@ -346,143 +347,253 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
       </div>
 
       {/* Hidden card for image generation */}
-      <div className="fixed -left-[9999px] -top-[9999px]">
+      <div style={{ position: 'fixed', left: '-9999px', top: '-9999px' }}>
         <div
           ref={cardRef}
-          className="relative w-[1200px] h-[750px] overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, #0a0118 0%, #1a0b2e 50%, #16213e 100%)',
+            position: 'relative',
+            width: '1200px',
+            height: '750px',
+            overflow: 'hidden',
+            background: 'linear-gradient(135deg, rgb(10, 1, 24) 0%, rgb(26, 11, 46) 50%, rgb(22, 33, 62) 100%)',
           }}
         >
-          {/* Grid pattern */}
-          <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(99, 102, 241, 0.1)" strokeWidth="1"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#grid)" />
-          </svg>
+          {/* Grid pattern using background image */}
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: `
+              linear-gradient(rgba(99, 102, 241, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(99, 102, 241, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px',
+          }} />
 
           {/* Gradient orbs */}
-          <div className="absolute top-0 left-0 w-[800px] h-[800px] rounded-full opacity-30"
-               style={{
-                 background: 'radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, rgba(236, 72, 153, 0) 70%)',
-               }}
-          />
-          <div className="absolute bottom-0 right-0 w-[800px] h-[800px] rounded-full opacity-30"
-               style={{
-                 background: 'radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0) 70%)',
-               }}
-          />
+          <div style={{
+            position: 'absolute',
+            top: '-200px',
+            left: '-200px',
+            width: '800px',
+            height: '800px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, rgba(236, 72, 153, 0) 70%)',
+            pointerEvents: 'none',
+          }} />
+          <div style={{
+            position: 'absolute',
+            bottom: '-200px',
+            right: '-200px',
+            width: '800px',
+            height: '800px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0) 70%)',
+            pointerEvents: 'none',
+          }} />
 
           {/* Card */}
-          <div className="absolute left-[150px] top-[125px] w-[900px] h-[500px] rounded-[30px] overflow-hidden"
-               style={{
-                 background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.08) 100%)',
-                 backdropFilter: 'blur(10px)',
-                 boxShadow: '0 30px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.1)',
-                 border: '2px solid transparent',
-                 backgroundClip: 'padding-box',
-               }}
-          >
-            {/* Border gradient overlay */}
-            <div className="absolute inset-0 rounded-[30px] pointer-events-none"
-                 style={{
-                   background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.6), rgba(59, 130, 246, 0.6), rgba(147, 51, 234, 0.6))',
-                   WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                   WebkitMaskComposite: 'xor',
-                   maskComposite: 'exclude',
-                   padding: '2px',
-                 }}
-            />
-
+          <div style={{
+            position: 'absolute',
+            left: '150px',
+            top: '125px',
+            width: '900px',
+            height: '500px',
+            borderRadius: '30px',
+            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.08) 100%)',
+            boxShadow: '0 30px 60px rgba(0, 0, 0, 0.5)',
+            border: '2px solid rgba(255, 255, 255, 0.1)',
+            overflow: 'hidden',
+          }}>
             {/* Holographic shine */}
-            <div className="absolute inset-0 opacity-20"
-                 style={{
-                   background: 'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)',
-                 }}
-            />
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%)',
+              pointerEvents: 'none',
+            }} />
 
             {/* DevStreak Logo */}
-            <div className="absolute left-[60px] top-[50px] flex items-center gap-3">
-              <img src="/Logo.png" alt="DevStreak" className="w-[45px] h-[45px]" />
-              <span className="text-white font-bold text-[44px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
+            <div style={{
+              position: 'absolute',
+              left: '60px',
+              top: '50px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+            }}>
+              <img src="/Logo.png" alt="DevStreak" style={{ width: '45px', height: '45px' }} />
+              <span style={{
+                color: 'white',
+                fontWeight: 'bold',
+                fontSize: '44px',
+                fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+              }}>
                 DevStreak
               </span>
             </div>
 
             {/* Chip */}
-            <div className="absolute left-[80px] top-[160px]">
-              <div className="w-[80px] h-[60px] rounded-lg relative"
-                   style={{
-                     background: 'linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%)',
-                   }}
-              >
-                <div className="absolute left-[10px] top-[10px] w-[60px] h-[40px] border-2 border-[#d4af37] rounded" />
-                <div className="absolute left-[20px] top-[20px] w-[40px] h-[20px] border-2 border-[#d4af37] rounded" />
+            <div style={{
+              position: 'absolute',
+              left: '80px',
+              top: '160px',
+            }}>
+              <div style={{
+                width: '80px',
+                height: '60px',
+                borderRadius: '8px',
+                background: 'linear-gradient(135deg, rgb(255, 215, 0) 0%, rgb(255, 237, 78) 50%, rgb(255, 215, 0) 100%)',
+                position: 'relative',
+              }}>
+                <div style={{
+                  position: 'absolute',
+                  left: '10px',
+                  top: '10px',
+                  width: '60px',
+                  height: '40px',
+                  border: '2px solid rgb(212, 175, 55)',
+                  borderRadius: '4px',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  left: '20px',
+                  top: '20px',
+                  width: '40px',
+                  height: '20px',
+                  border: '2px solid rgb(212, 175, 55)',
+                  borderRadius: '4px',
+                }} />
               </div>
             </div>
 
             {/* Card number */}
-            <div className="absolute left-[80px] top-[280px]">
-              <div className="text-white font-bold text-[54px] tracking-[8px]" style={{ fontFamily: '"Courier New", monospace', textShadow: '0 4px 10px rgba(0, 0, 0, 0.5)' }}>
-                {String(streak.streakCount).padStart(4, '0')} {String(streak.currentScore).padStart(4, '0')} {String(streak.bestDays).padStart(4, '0')} {String(Math.floor(Math.random() * 10000)).padStart(4, '0')}
-              </div>
+            <div style={{
+              position: 'absolute',
+              left: '80px',
+              top: '280px',
+              color: 'white',
+              fontWeight: 'bold',
+              fontSize: '54px',
+              letterSpacing: '8px',
+              fontFamily: '"Courier New", monospace',
+              textShadow: '0 4px 10px rgba(0, 0, 0, 0.5)',
+            }}>
+              {String(streak.streakCount).padStart(4, '0')} {String(streak.currentScore).padStart(4, '0')} {String(streak.bestDays).padStart(4, '0')} {String(Math.floor(Math.random() * 10000)).padStart(4, '0')}
             </div>
 
             {/* Bottom section */}
-            <div className="absolute left-[80px] bottom-[110px] flex gap-[120px]">
+            <div style={{
+              position: 'absolute',
+              left: '80px',
+              bottom: '110px',
+              display: 'flex',
+              gap: '120px',
+            }}>
               {/* Member Since */}
               <div>
-                <div className="text-white/60 text-[14px] mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                <div style={{
+                  color: 'rgba(255, 255, 255, 0.6)',
+                  fontSize: '14px',
+                  marginBottom: '4px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                }}>
                   MEMBER SINCE
                 </div>
-                <div className="text-white font-bold text-[20px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                <div style={{
+                  color: 'white',
+                  fontWeight: 'bold',
+                  fontSize: '20px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                }}>
                   {(joinDate.getMonth() + 1).toString().padStart(2, '0')}/{joinDate.getFullYear()}
                 </div>
               </div>
 
               {/* Streak Days */}
               <div>
-                <div className="text-white/60 text-[14px] mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                <div style={{
+                  color: 'rgba(255, 255, 255, 0.6)',
+                  fontSize: '14px',
+                  marginBottom: '4px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                }}>
                   STREAK DAYS
                 </div>
-                <div className="text-white font-bold text-[20px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                <div style={{
+                  color: 'white',
+                  fontWeight: 'bold',
+                  fontSize: '20px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                }}>
                   {streak.streakCount}
                 </div>
               </div>
 
               {/* Total Points */}
               <div>
-                <div className="text-white/60 text-[14px] mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                <div style={{
+                  color: 'rgba(255, 255, 255, 0.6)',
+                  fontSize: '14px',
+                  marginBottom: '4px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                }}>
                   TOTAL POINTS
                 </div>
-                <div className="text-white font-bold text-[20px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                <div style={{
+                  color: 'white',
+                  fontWeight: 'bold',
+                  fontSize: '20px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                }}>
                   {streak.currentScore}
                 </div>
               </div>
             </div>
 
             {/* Cardholder Name */}
-            <div className="absolute left-[80px] bottom-[50px]">
-              <div className="text-white font-bold text-[32px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
-                {userName.toUpperCase()}
-              </div>
+            <div style={{
+              position: 'absolute',
+              left: '80px',
+              bottom: '50px',
+              color: 'white',
+              fontWeight: 'bold',
+              fontSize: '32px',
+              fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+            }}>
+              {userName.toUpperCase()}
             </div>
 
             {/* Network logo */}
-            <div className="absolute right-[100px] bottom-[50px] text-right">
-              <div className="text-white/80 text-[16px] leading-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+            <div style={{
+              position: 'absolute',
+              right: '100px',
+              bottom: '50px',
+              textAlign: 'right',
+            }}>
+              <div style={{
+                color: 'rgba(255, 255, 255, 0.8)',
+                fontSize: '16px',
+                lineHeight: '1.2',
+                fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+              }}>
                 DEVELOPER
               </div>
-              <div className="text-white/80 text-[16px] leading-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+              <div style={{
+                color: 'rgba(255, 255, 255, 0.8)',
+                fontSize: '16px',
+                lineHeight: '1.2',
+                fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+              }}>
                 NETWORK
               </div>
             </div>
 
             {/* Decorative circles */}
-            <div className="absolute right-[100px] top-[100px]">
+            <div style={{
+              position: 'absolute',
+              right: '100px',
+              top: '100px',
+            }}>
               <svg width="80" height="80" viewBox="0 0 80 80">
                 <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255, 255, 255, 0.2)" strokeWidth="1" />
                 <circle cx="40" cy="40" r="40" fill="none" stroke="rgba(255, 255, 255, 0.2)" strokeWidth="1" />
