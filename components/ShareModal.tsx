@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { X, Flame, Twitter, Linkedin, Facebook,Link2, Download, Check, Loader2 } from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa6';
+import { X, Flame, Twitter, Linkedin, Facebook, MessageCircle, Link2, Download, Check, Loader2 } from 'lucide-react';
+import html2canvas from 'html2canvas';
 
 interface ShareModalProps {
   streak: {
@@ -15,226 +15,19 @@ interface ShareModalProps {
 export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Developer', onClose }) => {
   const [copied, setCopied] = useState(false);
   const [generating, setGenerating] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const logo = new Image();
-  logo.src = '/Logo.png'; 
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const generateImage = async (): Promise<Blob | null> => {
-    if (!canvasRef.current) return null;
+    if (!cardRef.current) return null;
 
     setGenerating(true);
     try {
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return null;
-
-      // Card dimensions matching credit card ratio
-      canvas.width = 1200;
-      canvas.height = 750;
-
-      // Dark premium background
-      const bgGradient = ctx.createLinearGradient(0, 0, 1200, 750);
-      bgGradient.addColorStop(0, '#0a0118');
-      bgGradient.addColorStop(0.5, '#1a0b2e');
-      bgGradient.addColorStop(1, '#16213e');
-      ctx.fillStyle = bgGradient;
-      ctx.fillRect(0, 0, 1200, 750);
-
-      // Subtle grid pattern
-      ctx.strokeStyle = 'rgba(99, 102, 241, 0.1)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 1200; i += 50) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, 750);
-        ctx.stroke();
-      }
-      for (let i = 0; i < 750; i += 50) {
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(1200, i);
-        ctx.stroke();
-      }
-
-      // Ambient glow orbs
-      const orb1 = ctx.createRadialGradient(200, 200, 0, 200, 200, 400);
-      orb1.addColorStop(0, 'rgba(236, 72, 153, 0.3)');
-      orb1.addColorStop(1, 'rgba(236, 72, 153, 0)');
-      ctx.fillStyle = orb1;
-      ctx.fillRect(0, 0, 1200, 750);
-
-      const orb2 = ctx.createRadialGradient(1000, 550, 0, 1000, 550, 400);
-      orb2.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
-      orb2.addColorStop(1, 'rgba(59, 130, 246, 0)');
-      ctx.fillStyle = orb2;
-      ctx.fillRect(0, 0, 1200, 750);
-
-      // Credit Card
-      const cardX = 150;
-      const cardY = 125;
-      const cardWidth = 900;
-      const cardHeight = 500;
-      const cardRadius = 30;
-
-      // Card shadow
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-      ctx.shadowBlur = 60;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 30;
-
-      // Glass morphism card background
-      const cardGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
-      cardGradient.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-      cardGradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.05)');
-      cardGradient.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
-
-      // Draw card shape
-      ctx.fillStyle = cardGradient;
-      ctx.beginPath();
-      ctx.moveTo(cardX + cardRadius, cardY);
-      ctx.lineTo(cardX + cardWidth - cardRadius, cardY);
-      ctx.quadraticCurveTo(cardX + cardWidth, cardY, cardX + cardWidth, cardY + cardRadius);
-      ctx.lineTo(cardX + cardWidth, cardY + cardHeight - cardRadius);
-      ctx.quadraticCurveTo(cardX + cardWidth, cardY + cardHeight, cardX + cardWidth - cardRadius, cardY + cardHeight);
-      ctx.lineTo(cardX + cardRadius, cardY + cardHeight);
-      ctx.quadraticCurveTo(cardX, cardY + cardHeight, cardX, cardY + cardHeight - cardRadius);
-      ctx.lineTo(cardX, cardY + cardRadius);
-      ctx.quadraticCurveTo(cardX, cardY, cardX + cardRadius, cardY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Backdrop blur effect
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-      ctx.fill();
-
-      // GitHub logo watermark in background
-      ctx.save();
-      ctx.globalAlpha = 0.08;
-      ctx.font = '400px Arial';
-      ctx.fillStyle = '#ffffff';
-      // GitHub icon approximation using Octicon
-      const githubIcon = '⬢';
-      ctx.fillText(githubIcon, cardX + cardWidth - 380, cardY + cardHeight - 80);
-      ctx.restore();
-
-      // Card border with gradient
-      const borderGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth, cardY + cardHeight);
-      borderGradient.addColorStop(0, 'rgba(236, 72, 153, 0.6)');
-      borderGradient.addColorStop(0.5, 'rgba(59, 130, 246, 0.6)');
-      borderGradient.addColorStop(1, 'rgba(147, 51, 234, 0.6)');
-      
-      ctx.strokeStyle = borderGradient;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cardX + cardRadius, cardY);
-      ctx.lineTo(cardX + cardWidth - cardRadius, cardY);
-      ctx.quadraticCurveTo(cardX + cardWidth, cardY, cardX + cardWidth, cardY + cardRadius);
-      ctx.lineTo(cardX + cardWidth, cardY + cardHeight - cardRadius);
-      ctx.quadraticCurveTo(cardX + cardWidth, cardY + cardHeight, cardX + cardWidth - cardRadius, cardY + cardHeight);
-      ctx.lineTo(cardX + cardRadius, cardY + cardHeight);
-      ctx.quadraticCurveTo(cardX, cardY + cardHeight, cardX, cardY + cardHeight - cardRadius);
-      ctx.lineTo(cardX, cardY + cardRadius);
-      ctx.quadraticCurveTo(cardX, cardY, cardX + cardRadius, cardY);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Holographic effect overlay
-      const holoGradient = ctx.createLinearGradient(cardX, cardY, cardX + cardWidth * 0.7, cardY + cardHeight);
-      holoGradient.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      holoGradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.1)');
-      holoGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = holoGradient;
-      ctx.fill();
-
-      // DevStreak Logo and Name (Top Left)
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.drawImage(logo, cardX + 60, cardY + 50, 45, 45);
-      ctx.fillText('DevStreak', cardX + 120, cardY + 85);
-
-      // Chip design (metallic look)
-      const chipX = cardX + 80;
-      const chipY = cardY + 160;
-      const chipWidth = 80;
-      const chipHeight = 60;
-      
-      // Chip gradient
-      const chipGradient = ctx.createLinearGradient(chipX, chipY, chipX + chipWidth, chipY + chipHeight);
-      chipGradient.addColorStop(0, '#ffd700');
-      chipGradient.addColorStop(0.5, '#ffed4e');
-      chipGradient.addColorStop(1, '#ffd700');
-      
-      ctx.fillStyle = chipGradient;
-      ctx.fillRect(chipX, chipY, chipWidth, chipHeight);
-      
-      // Chip details
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(chipX + 10, chipY + 10, 60, 40);
-      ctx.strokeRect(chipX + 20, chipY + 20, 40, 20);
-      
-      // Streak number (like card number)
-      ctx.font = 'bold 54px "Courier New", monospace';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-      ctx.shadowBlur = 10;
-      ctx.letterSpacing = '8px';
-      
-      // Format streak data as card number
-      const streakDisplay = `${String(streak.streakCount).padStart(4, '0')} ${String(streak.currentScore).padStart(4, '0')} ${String(streak.bestDays).padStart(4, '0')} ${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
-      ctx.fillText(streakDisplay, cardX + 80, cardY + 320);
-      
-      ctx.shadowBlur = 0;
-
-      // Labels and info (Bottom section)
-      ctx.font = '14px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      
-      // Member Since
-      ctx.fillText('MEMBER SINCE', cardX + 80, cardY + 370);
-      ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      const joinDate = new Date();
-      joinDate.setDate(joinDate.getDate() - streak.bestDays);
-      ctx.fillText(`${(joinDate.getMonth() + 1).toString().padStart(2, '0')}/${joinDate.getFullYear()}`, cardX + 80, cardY + 395);
-      
-      // Valid Thru
-      ctx.font = '14px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.fillText('STREAK DAYS', cardX + 250, cardY + 370);
-      ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(`${streak.streakCount}`, cardX + 250, cardY + 395);
-      
-      // Total Points
-      ctx.font = '14px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.fillText('TOTAL POINTS', cardX + 380, cardY + 370);
-      ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(`${streak.currentScore}`, cardX + 380, cardY + 395);
-
-      // Cardholder Name
-      ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(userName.toUpperCase(), cardX + 80, cardY + 450);
-
-      // Network logo area (right bottom)
-      ctx.font = '16px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.fillText('DEVELOPER', cardX + cardWidth - 180, cardY + cardHeight - 60);
-      ctx.fillText('NETWORK', cardX + cardWidth - 180, cardY + cardHeight - 40);
-
-      // Decorative elements
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cardX + cardWidth - 100, cardY + 100, 30, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cardX + cardWidth - 100, cardY + 100, 40, 0, Math.PI * 2);
-      ctx.stroke();
+      const canvas = await html2canvas(cardRef.current, {
+        backgroundColor: null,
+        scale: 2,
+        logging: false,
+        useCORS: true,
+      });
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => {
@@ -407,6 +200,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
     }
   };
 
+  const joinDate = new Date();
+  joinDate.setDate(joinDate.getDate() - streak.bestDays);
+
   return (
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
@@ -536,7 +332,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
               disabled={generating}
               className="bg-[#25D366] hover:bg-[#20ba5a] text-white py-3.5 rounded-xl font-medium transition-all flex flex-col items-center justify-center space-y-1.5 shadow-md disabled:opacity-50"
             >
-              <FaWhatsapp className="w-5 h-5" />
+              <MessageCircle className="w-5 h-5" />
               <span className="text-xs">WhatsApp</span>
             </button>
           </div>
@@ -549,7 +345,152 @@ export const ShareModal: React.FC<ShareModalProps> = ({ streak, userName = 'Deve
         </div>
       </div>
 
-      <canvas ref={canvasRef} className="hidden" />
+      {/* Hidden card for image generation */}
+      <div className="fixed -left-[9999px] -top-[9999px]">
+        <div
+          ref={cardRef}
+          className="relative w-[1200px] h-[750px] overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, #0a0118 0%, #1a0b2e 50%, #16213e 100%)',
+          }}
+        >
+          {/* Grid pattern */}
+          <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(99, 102, 241, 0.1)" strokeWidth="1"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
+
+          {/* Gradient orbs */}
+          <div className="absolute top-0 left-0 w-[800px] h-[800px] rounded-full opacity-30"
+               style={{
+                 background: 'radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, rgba(236, 72, 153, 0) 70%)',
+               }}
+          />
+          <div className="absolute bottom-0 right-0 w-[800px] h-[800px] rounded-full opacity-30"
+               style={{
+                 background: 'radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0) 70%)',
+               }}
+          />
+
+          {/* Card */}
+          <div className="absolute left-[150px] top-[125px] w-[900px] h-[500px] rounded-[30px] overflow-hidden"
+               style={{
+                 background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.08) 100%)',
+                 backdropFilter: 'blur(10px)',
+                 boxShadow: '0 30px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.1)',
+                 border: '2px solid transparent',
+                 backgroundClip: 'padding-box',
+               }}
+          >
+            {/* Border gradient overlay */}
+            <div className="absolute inset-0 rounded-[30px] pointer-events-none"
+                 style={{
+                   background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.6), rgba(59, 130, 246, 0.6), rgba(147, 51, 234, 0.6))',
+                   WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                   WebkitMaskComposite: 'xor',
+                   maskComposite: 'exclude',
+                   padding: '2px',
+                 }}
+            />
+
+            {/* Holographic shine */}
+            <div className="absolute inset-0 opacity-20"
+                 style={{
+                   background: 'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)',
+                 }}
+            />
+
+            {/* DevStreak Logo */}
+            <div className="absolute left-[60px] top-[50px] flex items-center gap-3">
+              <img src="/Logo.png" alt="DevStreak" className="w-[45px] h-[45px]" />
+              <span className="text-white font-bold text-[44px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
+                DevStreak
+              </span>
+            </div>
+
+            {/* Chip */}
+            <div className="absolute left-[80px] top-[160px]">
+              <div className="w-[80px] h-[60px] rounded-lg relative"
+                   style={{
+                     background: 'linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%)',
+                   }}
+              >
+                <div className="absolute left-[10px] top-[10px] w-[60px] h-[40px] border-2 border-[#d4af37] rounded" />
+                <div className="absolute left-[20px] top-[20px] w-[40px] h-[20px] border-2 border-[#d4af37] rounded" />
+              </div>
+            </div>
+
+            {/* Card number */}
+            <div className="absolute left-[80px] top-[280px]">
+              <div className="text-white font-bold text-[54px] tracking-[8px]" style={{ fontFamily: '"Courier New", monospace', textShadow: '0 4px 10px rgba(0, 0, 0, 0.5)' }}>
+                {String(streak.streakCount).padStart(4, '0')} {String(streak.currentScore).padStart(4, '0')} {String(streak.bestDays).padStart(4, '0')} {String(Math.floor(Math.random() * 10000)).padStart(4, '0')}
+              </div>
+            </div>
+
+            {/* Bottom section */}
+            <div className="absolute left-[80px] bottom-[110px] flex gap-[120px]">
+              {/* Member Since */}
+              <div>
+                <div className="text-white/60 text-[14px] mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                  MEMBER SINCE
+                </div>
+                <div className="text-white font-bold text-[20px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                  {(joinDate.getMonth() + 1).toString().padStart(2, '0')}/{joinDate.getFullYear()}
+                </div>
+              </div>
+
+              {/* Streak Days */}
+              <div>
+                <div className="text-white/60 text-[14px] mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                  STREAK DAYS
+                </div>
+                <div className="text-white font-bold text-[20px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                  {streak.streakCount}
+                </div>
+              </div>
+
+              {/* Total Points */}
+              <div>
+                <div className="text-white/60 text-[14px] mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                  TOTAL POINTS
+                </div>
+                <div className="text-white font-bold text-[20px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                  {streak.currentScore}
+                </div>
+              </div>
+            </div>
+
+            {/* Cardholder Name */}
+            <div className="absolute left-[80px] bottom-[50px]">
+              <div className="text-white font-bold text-[32px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                {userName.toUpperCase()}
+              </div>
+            </div>
+
+            {/* Network logo */}
+            <div className="absolute right-[100px] bottom-[50px] text-right">
+              <div className="text-white/80 text-[16px] leading-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                DEVELOPER
+              </div>
+              <div className="text-white/80 text-[16px] leading-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+                NETWORK
+              </div>
+            </div>
+
+            {/* Decorative circles */}
+            <div className="absolute right-[100px] top-[100px]">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255, 255, 255, 0.2)" strokeWidth="1" />
+                <circle cx="40" cy="40" r="40" fill="none" stroke="rgba(255, 255, 255, 0.2)" strokeWidth="1" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
