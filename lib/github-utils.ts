@@ -490,6 +490,14 @@ export async function validateDailyStreaks() {
       // If user has activity today and streak already set (> 0), don't change it
       if (todayScore && todayScore.score > 0 && userStreak.streakCount > 0) {
         alreadySetCount++;
+        await prisma.streak.update({
+          where: { userId: userStreak.userId },
+          data: {
+            streakCount: userStreak.streakCount+1,
+            currentScore: 0,
+            updatedAt: new Date(),
+          },
+        });
         console.log(
           `✅ User ${userStreak.userId}: Streak already set (${userStreak.streakCount} days) - keeping it`
         );
