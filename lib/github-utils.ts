@@ -332,36 +332,25 @@ export async function updateUserStreak(userId: string, currentScore: number) {
   let newStreakCount = existingStreak?.streakCount || 0;
   let newBestDays = existingStreak?.bestDays || 0;
 
-  // Only update streak if user has activity AND streak hasn't been set today
+  // Only update streak if user has activity
   if (hasActivityToday) {
-    // Check yesterday's score to determine if streak continues
-    const yesterdayScore = await prisma.dailyScore.findUnique({
-      where: {
-        userId_date: {
-          userId,
-          date: yesterday,
+    // Check if streak was already updated today by comparing lastActive date
+    const streakAlreadyUpdatedToday = existingStreak?.lastActive && 
+                                      existingStreak.lastActive.getTime() === today.getTime();
+
+    if (!streakAlreadyUpdatedToday) {
+      // This is the FIRST activity of the day, so update the streak
+      
+      // Check yesterday's score to determine if streak continues
+      const yesterdayScore = await prisma.dailyScore.findUnique({
+        where: {
+          userId_date: {
+            userId,
+            date: yesterday,
+          },
         },
-      },
-    });
+      });
 
-    // Get today's score to check if we already processed streak today
-    const todayScore = await prisma.dailyScore.findUnique({
-      where: {
-        userId_date: {
-          userId,
-          date: today,
-        },
-      },
-    });
-
-    // Only update streak if:
-    // 1. This is the first activity of the day (todayScore doesn't exist or was 0)
-    // 2. OR we're in the cron job and need to finalize
-    const shouldUpdateStreak = !existingStreak?.streakCount || 
-                               (existingStreak.streakCount === 0) ||
-                               (!todayScore || todayScore.score === 0);
-
-    if (shouldUpdateStreak) {
       if (yesterdayScore && yesterdayScore.score > 0 && existingStreak && existingStreak.streakCount > 0) {
         // Continue existing streak
         newStreakCount = existingStreak.streakCount + 1;
@@ -375,11 +364,15 @@ export async function updateUserStreak(userId: string, currentScore: number) {
       // Update best days
       newBestDays = Math.max(newStreakCount, existingStreak?.bestDays || 0);
     } else {
-      // Keep existing streak count (already set today)
-      newStreakCount = existingStreak?.streakCount || 0;
-      newBestDays = existingStreak?.bestDays || 0;
-      console.log(`📊 User ${userId}: Updating score, keeping streak at ${newStreakCount} days`);
+      // Streak already updated today, just keep existing values
+      newStreakCount = existingStreak.streakCount;
+      newBestDays = existingStreak.bestDays;
+      console.log(`📊 User ${userId}: Updating score only, keeping streak at ${newStreakCount} days`);
     }
+  } else {
+    // No activity today, preserve existing streak values
+    newStreakCount = existingStreak?.streakCount || 0;
+    newBestDays = existingStreak?.bestDays || 0;
   }
 
   return await prisma.streak.upsert({
@@ -490,14 +483,6 @@ export async function validateDailyStreaks() {
       // If user has activity today and streak already set (> 0), don't change it
       if (todayScore && todayScore.score > 0 && userStreak.streakCount > 0) {
         alreadySetCount++;
-        await prisma.streak.update({
-          where: { userId: userStreak.userId },
-          data: {
-            streakCount: userStreak.streakCount+1,
-            currentScore: 0,
-            updatedAt: new Date(),
-          },
-        });
         console.log(
           `✅ User ${userStreak.userId}: Streak already set (${userStreak.streakCount} days) - keeping it`
         );
