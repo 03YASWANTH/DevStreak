@@ -67,10 +67,10 @@ export async function POST() {
     const previousScore = previousDailyScore?.score || 0;
     const scoreDifference = breakdown.totalScore - previousScore;
     
-    // Update daily score and user streak with only the difference
+    // Update daily score and set streak currentScore to today's total
     const [dailyScore, streak] = await Promise.all([
       updateDailyScore(user.id, breakdown),
-      updateUserStreak(user.id, scoreDifference), // Pass difference instead of total
+      updateUserStreak(user.id, breakdown.totalScore),
     ]);
     
     return NextResponse.json({

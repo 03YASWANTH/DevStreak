@@ -326,11 +326,9 @@ export async function updateUserStreak(userId: string, currentScore: number) {
     where: { userId },
   });
 
-  // Calculate cumulative score without premature rounding
-  const cumulativeScoreRaw = existingStreak
-    ? (existingStreak.currentScore || 0) + currentScore
-    : currentScore;
-  const cumulativeScore = normalizeScore(cumulativeScoreRaw);
+  // currentScore should reflect today's total score (not cumulative over days)
+  // We overwrite with today's normalized total to avoid drift and double counting
+  const cumulativeScore = normalizeScore(currentScore);
 
   // Check if user has activity today (score > 0) using precise value
   const hasActivityToday = currentScore > 0;
