@@ -51,7 +51,7 @@ export const Navigation = () => {
   // If authenticated, they'll be redirected by useEffect above
   if (status === "authenticated") {
     return (
-      <nav className={`fixed top-0 w-full z-50 ${scrolled ? "bg-white" : "bg-transparent"} backdrop-blur-md border-b border-border/50 transition-colors duration-300`}>
+      <nav className={`fixed top-0 w-full z-50 ${scrolled ? "bg-white dark:bg-background" : "bg-transparent"} backdrop-blur-md border-b border-border/50 transition-colors duration-300`}>
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-blue-gradient rounded-lg flex items-center justify-center">
