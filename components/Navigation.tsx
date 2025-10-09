@@ -79,7 +79,7 @@ export const Navigation = () => {
 
   // Default view for unauthenticated users
   return (
-    <nav className={`fixed top-0 w-full z-10 ${scrolled ? "bg-white border-b backdrop-blur-md" : ""} `}>
+    <nav className={`fixed top-0 w-full z-10 ${scrolled ? "bg-white border-b backdrop-blur-md dark:bg-background" : ""} `}>
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-blue-gradient rounded-lg flex items-center justify-center">
