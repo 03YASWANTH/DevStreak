@@ -212,12 +212,8 @@ export async function fetchGitHubData(
 
     const contributions = result.viewer.contributionsCollection;
 
-    let commits = 0;
-    for (const repo of contributions.commitContributionsByRepository) {
-      for (const contribution of repo.contributions.nodes) {
-        commits += contribution.commitCount;
-      }
-    }
+    // Use GitHub's scoped total to avoid pagination or node filtering issues
+    const commits = contributions.totalCommitContributions;
 
     const prsOpened = contributions.pullRequestContributions.nodes.filter(
       (pr: PullRequestNode) => {
