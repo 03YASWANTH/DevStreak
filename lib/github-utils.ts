@@ -282,6 +282,11 @@ export function calculateScore(githubData: GitHubData): ScoreBreakdown {
   };
 }
 
+// Normalize score to 1-decimal precision to keep UI and aggregates consistent
+function normalizeScore(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 // Update or create daily score for today
 export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown) {
   // Get today's date at midnight in IST
@@ -297,14 +302,14 @@ export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown
       },
     },
     update: {
-      score: Math.round(breakdown.totalScore),
+      score: normalizeScore(breakdown.totalScore),
       breakdown: breakdown,
       updatedAt: new Date(),
     },
     create: {
       userId,
       date: today,
-      score: breakdown.totalScore,
+      score: normalizeScore(breakdown.totalScore),
       breakdown: breakdown,
     },
   });
@@ -321,13 +326,14 @@ export async function updateUserStreak(userId: string, currentScore: number) {
     where: { userId },
   });
 
-  // Calculate cumulative score
-  const cumulativeScore = existingStreak
-    ? existingStreak.currentScore + Math.round(currentScore)
-    : Math.round(currentScore);
+  // Calculate cumulative score without premature rounding
+  const cumulativeScoreRaw = existingStreak
+    ? (existingStreak.currentScore || 0) + currentScore
+    : currentScore;
+  const cumulativeScore = normalizeScore(cumulativeScoreRaw);
 
-  // Check if user has activity today (score > 0)
-  const hasActivityToday = Math.round(currentScore) > 0;
+  // Check if user has activity today (score > 0) using precise value
+  const hasActivityToday = currentScore > 0;
 
   let newStreakCount = existingStreak?.streakCount || 0;
   let newBestDays = existingStreak?.bestDays || 0;
@@ -386,7 +392,7 @@ export async function updateUserStreak(userId: string, currentScore: number) {
     },
     create: {
       userId,
-      currentScore: Math.round(currentScore),
+      currentScore: normalizeScore(currentScore),
       streakCount: newStreakCount,
       bestDays: newBestDays,
       lastActive: today,

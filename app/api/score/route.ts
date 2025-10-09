@@ -104,8 +104,8 @@ export async function GET() {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Use IST midnight to be consistent with POST upserts
+    const today = getISTDateAtMidnight();
 
     const dailyScore = await prisma.dailyScore.findUnique({
       where: {

@@ -3,6 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion, Variants } from "framer-motion";
+import { cn } from "@/lib/utils";
 import {
   Zap,
   Target,
@@ -128,8 +129,16 @@ const statsVariants: Variants = {
 
 export const BentoFeatures = () => {
   return (
-    <section className="py-24 px-4 bg-background" id="features">
-      <div className="container mx-auto">
+    <section className="py-24 px-4 bg-background relative" id="features">
+       <div
+        className={cn(
+          "absolute inset-0 z-0",
+          "bg-[length:20px_20px]",
+          "bg-[radial-gradient(#d4d4d4_1px,transparent_1px)]",
+          "dark:bg-[radial-gradient(rgba(255,255,255,0.15)_1px,transparent_1px)]"
+        )}
+      />
+      <div className="container mx-auto z-50">
         {/* Heading */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -144,7 +153,7 @@ export const BentoFeatures = () => {
           >
             Features
           </Badge>
-          <h2 className="font-bold text-4xl md:text-6xl mb-6 text-foreground">
+          <h2 className="font-bold text-4xl md:text-6xl mb-6 text-foreground z-50">
             <span>Everything You Need to</span>
             <br />
             <span className="bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">

@@ -45,9 +45,9 @@ export async function GET() {
       };
     });
 
-    // Calculate weekly average
+    // Calculate weekly average to 1-decimal precision
     const weeklyAverage = weekData.length > 0
-      ? Math.round(weekData.reduce((sum, day) => sum + day.score, 0) / weekData.length)
+      ? Math.round((weekData.reduce((sum, day) => sum + day.score, 0) / weekData.length) * 10) / 10
       : 0;
 
     return NextResponse.json({

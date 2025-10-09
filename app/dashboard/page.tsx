@@ -80,8 +80,11 @@ export default function Dashboard() {
       setLoading(false);
     }
   };
-  fetchScore();
-  fetchStreakData();
+  // Ensure score is calculated before fetching streak to avoid first-login refresh
+  (async () => {
+    await fetchScore();
+    await fetchStreakData();
+  })();
  
 }, []);
 
@@ -209,16 +212,24 @@ export default function Dashboard() {
           <div className="grid grid-cols-12 gap-6 mb-6">
             {/* Streak Card - Large */}
             <div className="col-span-12 lg:col-span-8">
-              <div className="relative bg-gradient-to-br from-blue-500 to-pink-600 opacity-90 rounded-xl p-10 text-white overflow-hidden shadow-xl">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
-                <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
-
-                <div className="relative z-10">
+              {/* Gradient glow "shadow" + glassmorphic card */}
+              <div className="relative rounded-xl">
+                {/* Subtle theme-matched gradient shadow behind card */}
+                <div
+                  className="pointer-events-none absolute -inset-3 -z-10 rounded-2xl blur-lg opacity-50"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(135deg, color-mix(in oklch, var(--primary) 28%, transparent) 0%, color-mix(in oklch, var(--primary) 14%, transparent) 55%, transparent 100%)",
+                  }}
+                />
+                {/* Glass card */}
+                <div className="rounded-xl bg-white/10 dark:bg-white/5 backdrop-blur-md border border-gray-200/20 text-foreground p-10 relative">
+                  <div className="relative z-10">
                   <div className="flex items-start justify-between mb-12">
                     <div>
-                      <div className="flex items-center space-x-2 text-muted-foreground text-sm mb-3">
-                        <Flame className="w-4 h-4 text-yellow-300" />
-                        <span className="text-yellow-300">CURRENT STREAK</span>
+                  <div className="flex items-center space-x-2 text-muted-foreground text-sm mb-3">
+                        <Flame className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-muted-foreground">CURRENT STREAK</span>
                       </div>
                       <div className="flex items-baseline space-x-4">
                         <span className="text-4xl lg:text-8xl font-bold">
@@ -239,27 +250,28 @@ export default function Dashboard() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                      <Flame className="w-8 h-8 mb-3 text-blue-100" />
-                      <div className="text-xl md:text-3xl font-bold mb-1 text-white">
+                  <div className="rounded-2xl p-6 border border-gray-700/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm">
+                      <Flame className="w-8 h-8 mb-3 text-foreground" />
+                      <div className="text-xl md:text-3xl font-bold mb-1 text-foreground">
                         {data.streak.bestDays}
                       </div>
-                      <div className="text-slate-200 text-sm">Best Streak</div>
+                      <div className="text-muted-foreground text-sm">Best Streak</div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                      <Zap className="w-8 h-8 mb-3 text-white" />
-                      <div className="text-xl md:text-3xl  font-bold mb-1 text-white">
+                    <div className="rounded-2xl p-6 border border-gray-700/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm">
+                      <Zap className="w-8 h-8 mb-3 text-foreground" />
+                      <div className="text-xl md:text-3xl  font-bold mb-1 text-foreground">
                         {data.streak.currentScore}
                       </div>
-                      <div className="text-slate-200 text-sm">Total Score</div>
+                      <div className="text-muted-foreground text-sm">Total Score</div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                      <Clock className="w-8 h-8 mb-3 text-white" />
-                      <div className="text-xl md:text-3xl  font-bold mb-1 text-white">
+                    <div className="rounded-2xl p-6 border border-gray-700/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm">
+                      <Clock className="w-8 h-8 mb-3 text-foreground" />
+                      <div className="text-xl md:text-3xl  font-bold mb-1 text-foreground">
                         Top 5%
                       </div>
-                      <div className="text-slate-200 text-sm">Global Rank</div>
+                      <div className="text-muted-foreground text-sm">Global Rank</div>
                     </div>
+                  </div>
                   </div>
                 </div>
               </div>
