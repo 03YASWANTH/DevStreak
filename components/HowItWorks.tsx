@@ -136,7 +136,7 @@ const slideInVariants: Variants = {
 
 export default function HowItWorksSection() {
   return (
-    <section className="py-24 px-4 bg-gradient-to-tl from-background to-blue-500/30 dark:to-blue-950/30" id="how-it-works">
+    <section className="py-24 px-4 dark:to-blue-950/30" id="how-it-works">
      
       <div className="container mx-auto">
         

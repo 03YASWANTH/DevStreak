@@ -1,19 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { ArrowRight, Github } from "lucide-react";
 
 export const Hero = () => {
   return (
-    <div className="relative min-h-screen p-6 flex items-center justify-center overflow-hidden bg-background text-foreground">
-      {/* Dotted background pattern */}
-      <div
-        className={cn(
-          "absolute inset-0 z-0",
-          "bg-[length:20px_20px]",
-          "bg-[radial-gradient(#d4d4d4_1px,transparent_1px)]",
-          "dark:bg-[radial-gradient(rgba(255,255,255,0.15)_1px,transparent_1px)]"
-        )}
-      />
+    <div className="relative min-h-screen p-6 flex items-center justify-center overflow-hidden text-foreground">
 
       {/* Content */}
       <div className="relative container mx-auto my-24 p-8 text-center z-10">

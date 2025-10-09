@@ -129,15 +129,8 @@ const statsVariants: Variants = {
 
 export const BentoFeatures = () => {
   return (
-    <section className="py-24 px-4 bg-background relative" id="features">
-       <div
-        className={cn(
-          "absolute inset-0 z-0",
-          "bg-[length:20px_20px]",
-          "bg-[radial-gradient(#d4d4d4_1px,transparent_1px)]",
-          "dark:bg-[radial-gradient(rgba(255,255,255,0.15)_1px,transparent_1px)]"
-        )}
-      />
+    <section className="py-24 px-4 relative" id="features">
+      
       <div className="container mx-auto z-50">
         {/* Heading */}
         <motion.div

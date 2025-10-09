@@ -4,11 +4,26 @@ import { Flame } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export const Navigation = () => {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const updateScrolled = () => {
+      const threshold = window.innerWidth; // 100vw in px
+      setScrolled(window.scrollY > threshold);
+    };
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    window.addEventListener("resize", updateScrolled);
+    return () => {
+      window.removeEventListener("scroll", updateScrolled);
+      window.removeEventListener("resize", updateScrolled);
+    };
+  }, []);
 
   useEffect(() => {
     if (status === "authenticated" && session?.user) {
@@ -36,7 +51,7 @@ export const Navigation = () => {
   // If authenticated, they'll be redirected by useEffect above
   if (status === "authenticated") {
     return (
-      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <nav className={`fixed top-0 w-full z-50 ${scrolled ? "bg-white" : "bg-transparent"} backdrop-blur-md border-b border-border/50 transition-colors duration-300`}>
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-blue-gradient rounded-lg flex items-center justify-center">
@@ -64,7 +79,7 @@ export const Navigation = () => {
 
   // Default view for unauthenticated users
   return (
-    <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+    <nav className={`fixed top-0 w-full z-10 ${scrolled ? "bg-white border-b backdrop-blur-md" : ""} `}>
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-blue-gradient rounded-lg flex items-center justify-center">

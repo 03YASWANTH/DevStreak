@@ -4,12 +4,27 @@ import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import { LogOut, User, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const NavBar = () => {
   const router = useRouter();
   const { data: session } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const updateScrolled = () => {
+      const threshold = window.innerWidth; // 100vw in pixels
+      setScrolled(window.scrollY > threshold);
+    };
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    window.addEventListener("resize", updateScrolled);
+    return () => {
+      window.removeEventListener("scroll", updateScrolled);
+      window.removeEventListener("resize", updateScrolled);
+    };
+  }, []);
 
   const handleLogout = async () => {
     await signOut({ callbackUrl: "/" });
@@ -22,7 +37,7 @@ export const NavBar = () => {
 
   return (
     <>
-      <nav className="relative z-10 bg-background/60 backdrop-blur-xl border-b border-border/50">
+      <nav className={`relative z-10 ${scrolled ? "bg-white" : "bg-transparent"} backdrop-blur-xl border-b border-border/50 transition-colors duration-300`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16 sm:h-20">
             {/* Logo */}
