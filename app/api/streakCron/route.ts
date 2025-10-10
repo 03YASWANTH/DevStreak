@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchAllUsersData, validateDailyStreaks } from '@/lib/github-utils';
+import { fetchAllUsersData } from '@/lib/github-utils';
 
-// This endpoint will be called by an external cron job service
+// This endpoint will be called by an external cron job service at 11:59 PM IST
 // Add your cron job secret to .env: CRON_SECRET=your-secret-key
 export async function POST(request: NextRequest) {
   try {
@@ -26,26 +26,26 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('\n' + '='.repeat(60));
-    console.log('🕐 END OF DAY CRON JOB STARTED');
+    console.log('🕐 END OF DAY CRON JOB STARTED (11:59 PM IST)');
     console.log('⏰ Time:', new Date().toISOString());
     console.log('='.repeat(60) + '\n');
 
-    // Step 1: Fetch latest GitHub data for all users
-    const fetchResults = await fetchAllUsersData();
-
-    // Step 2: Validate streaks based on final scores
-    const streakResults = await validateDailyStreaks();
+    // Fetch latest GitHub data for all users and update streaks
+    // This function handles both data fetching and streak validation
+    const results = await fetchAllUsersData();
 
     console.log('='.repeat(60));
     console.log('✅ END OF DAY CRON JOB COMPLETED SUCCESSFULLY');
+    console.log(`📊 Final Results: ${results.successCount} succeeded, ${results.failCount} failed`);
     console.log('='.repeat(60) + '\n');
 
     return NextResponse.json({
       success: true,
       timestamp: new Date().toISOString(),
       results: {
-        dataFetch: fetchResults,
-        streakValidation: streakResults,
+        successCount: results.successCount,
+        failCount: results.failCount,
+        totalUsers: results.totalUsers,
       },
     });
   } catch (error) {
@@ -79,6 +79,8 @@ export async function GET(request: NextRequest) {
     message: 'End of day cron endpoint is active',
     endpoint: '/api/cron/end-of-day',
     method: 'POST',
+    schedule: '11:59 PM IST daily',
+    description: 'Fetches GitHub data for all users and validates/updates streaks',
     timestamp: new Date().toISOString(),
   });
 }
