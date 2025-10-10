@@ -89,46 +89,48 @@ interface GitHubQueryResult {
   };
 }
 
-// Helper function to get IST date at midnight
-function getISTDateAtMidnight(date: Date = new Date()): Date {
-  // Convert to IST (UTC+5:30)
-  const istOffset = 5.5 * 60 * 60 * 1000;
+// Get IST midnight for a given date (stored as IST)
+function getISTMidnight(date: Date = new Date()): Date {
+  const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
   const istTime = new Date(date.getTime() + istOffset);
   
-  // Set to midnight IST
   const year = istTime.getUTCFullYear();
   const month = istTime.getUTCMonth();
   const day = istTime.getUTCDate();
   
-  // Create date at midnight IST (stored as UTC)
-  return new Date(Date.UTC(year, month, day, 0, 0, 0, 0) - istOffset);
+  // Create midnight IST as a regular Date object
+  return new Date(year, month, day, 0, 0, 0, 0);
 }
 
-// Helper function to get UTC date range for today in IST
-function getISTDayInUTC(): { start: Date; end: Date } {
+// Get IST date range for today (for GitHub API query)
+function getTodayISTRange(): { start: string; end: string } {
   const now = new Date();
+
+  // IST offset (UTC+5:30)
   const istOffset = 5.5 * 60 * 60 * 1000;
-  
-  // Get current time in IST
+
+  // Convert current UTC time → IST
   const istNow = new Date(now.getTime() + istOffset);
-  
-  // Get today's date in IST
+
   const year = istNow.getUTCFullYear();
   const month = istNow.getUTCMonth();
   const day = istNow.getUTCDate();
-  
-  // Create IST midnight boundaries in UTC
-  const istMidnightStart = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
-  const istMidnightEnd = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
-  
-  // Convert to UTC (subtract IST offset)
-  const utcStart = new Date(istMidnightStart.getTime() - istOffset);
-  const utcEnd = new Date(istMidnightEnd.getTime() - istOffset);
-  
-  return { start: utcStart, end: utcEnd };
+
+  // Create start and end times in IST
+  const istStart = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
+  const istEnd = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
+
+  // Return as ISO strings with IST timezone
+  return {
+    start: istStart.toISOString().replace("Z", "+05:30"),
+    end: istEnd.toISOString().replace("Z", "+05:30"),
+  };
 }
 
-// Fetch GitHub activity for a specific user
+console.log(getTodayISTRange());
+
+
+// Fetch GitHub activity for today (IST)
 export async function fetchGitHubData(
   accessToken: string
 ): Promise<GitHubData> {
@@ -138,10 +140,11 @@ export async function fetchGitHubData(
     },
   });
 
-  // Get today's date range in UTC (covering IST today)
-  const { start: todayStart, end: todayEnd } = getISTDayInUTC();
-  const todayStartISO = todayStart.toISOString();
-  const todayEndISO = todayEnd.toISOString();
+  const { start: todayStart, end: todayEnd } = getTodayISTRange();
+  const todayStartISO = todayStart;
+  const todayEndISO = todayEnd;
+  
+  console.log(`Fetching GitHub data from ${todayStartISO} to ${todayEndISO}`);
 
   try {
     const query = `
@@ -212,13 +215,12 @@ export async function fetchGitHubData(
 
     const contributions = result.viewer.contributionsCollection;
 
-    // Use GitHub's scoped total to avoid pagination or node filtering issues
     const commits = contributions.totalCommitContributions;
 
     const prsOpened = contributions.pullRequestContributions.nodes.filter(
       (pr: PullRequestNode) => {
         const createdAt = new Date(pr.pullRequest.createdAt);
-        return createdAt >= todayStart && createdAt <= todayEnd;
+        return createdAt >= new Date(todayStart) && createdAt <= new Date(todayEnd);
       }
     ).length;
 
@@ -226,29 +228,25 @@ export async function fetchGitHubData(
       (pr: PullRequestNode) => {
         if (!pr.pullRequest.merged || !pr.pullRequest.mergedAt) return false;
         const mergedAt = new Date(pr.pullRequest.mergedAt);
-        return mergedAt >= todayStart && mergedAt <= todayEnd;
+        return mergedAt >= new Date(todayStart) && mergedAt <= new Date(todayEnd);
       }
     ).length;
 
     const issuesOpened = contributions.issueContributions.nodes.filter(
       (issue: IssueNode) => {
         const createdAt = new Date(issue.issue.createdAt);
-        return createdAt >= todayStart && createdAt <= todayEnd;
+        return createdAt >= new Date(todayStart) && createdAt <= new Date(todayEnd);
       }
     ).length;
 
     const codeReviews = contributions.pullRequestReviewContributions.totalCount;
 
+    console.log(`📊 GitHub Activity: ${commits} commits, ${prsOpened} PRs opened, ${prsMerged} PRs merged, ${issuesOpened} issues, ${codeReviews} reviews`);
+
     return { commits, prsOpened, prsMerged, issuesOpened, codeReviews };
   } catch (error) {
     console.error("Error fetching GitHub data:", error);
-    return {
-      commits: 0,
-      prsOpened: 0,
-      prsMerged: 0,
-      issuesOpened: 0,
-      codeReviews: 0,
-    };
+    return { commits: 0, prsOpened: 0, prsMerged: 0, issuesOpened: 0, codeReviews: 0 };
   }
 }
 
@@ -278,17 +276,17 @@ export function calculateScore(githubData: GitHubData): ScoreBreakdown {
   };
 }
 
-// Normalize score to 1-decimal precision to keep UI and aggregates consistent
+// Normalize score to 1-decimal precision
 function normalizeScore(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-// Update or create daily score for today
+// Update or create daily score for today (ALWAYS OVERRIDE)
 export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown) {
-  // Get today's date at midnight in IST
-  const today = getISTDateAtMidnight();
+  const today = getISTMidnight();
+  const newScore = normalizeScore(breakdown.totalScore);
 
-  console.log(`Upserting score for user ${userId} on date: ${today.toISOString()}`);
+  console.log(`📝 Updating daily score for user ${userId} on ${today.toISOString()}: ${newScore}`);
 
   return await prisma.dailyScore.upsert({
     where: {
@@ -298,87 +296,125 @@ export async function updateDailyScore(userId: string, breakdown: ScoreBreakdown
       },
     },
     update: {
-      score: normalizeScore(breakdown.totalScore),
+      score: newScore, // OVERRIDE, not add
       breakdown: breakdown,
       updatedAt: new Date(),
     },
     create: {
       userId,
       date: today,
-      score: normalizeScore(breakdown.totalScore),
+      score: newScore,
       breakdown: breakdown,
     },
   });
 }
 
-// Update user's streak activity - NOW HANDLES REAL-TIME STREAK UPDATES
-export async function updateUserStreak(userId: string, currentScore: number) {
-  const today = getISTDateAtMidnight();
+// Calculate current score (sum of all daily scores during active streak)
+async function calculateCurrentScore(userId: string): Promise<number> {
+  const userStreak = await prisma.streak.findUnique({
+    where: { userId },
+    select: { streakCount: true, lastActive: true },
+  });
+
+  if (!userStreak || userStreak.streakCount === 0) {
+    return 0;
+  }
+
+  // Get all daily scores from the streak period
+  const streakStartDate = new Date(userStreak.lastActive!);
+  streakStartDate.setDate(streakStartDate.getDate() - userStreak.streakCount + 1);
+
+  const dailyScores = await prisma.dailyScore.findMany({
+    where: {
+      userId,
+      date: {
+        gte: streakStartDate,
+        lte: userStreak.lastActive!,
+      },
+    },
+    select: { score: true },
+  });
+
+  const total = dailyScores.reduce((sum, ds) => sum + ds.score, 0);
+  return normalizeScore(total);
+}
+
+// Update user's streak (REAL-TIME on user login)
+export async function updateUserStreak(userId: string) {
+  const today = getISTMidnight();
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
+
+  console.log(`🔄 Checking streak for user ${userId}`);
+
+  // Get today's score
+  const todayScore = await prisma.dailyScore.findUnique({
+    where: {
+      userId_date: {
+        userId,
+        date: today,
+      },
+    },
+  });
+
+  // If no activity today or score is 0, don't update streak (they might work later)
+  if (!todayScore || todayScore.score === 0) {
+    console.log(`⏳ User ${userId}: No activity yet, not updating streak`);
+    return null;
+  }
 
   // Get existing streak
   const existingStreak = await prisma.streak.findUnique({
     where: { userId },
   });
 
-  // currentScore should reflect today's total score (not cumulative over days)
-  // We overwrite with today's normalized total to avoid drift and double counting
-  const cumulativeScore = normalizeScore(currentScore);
+  // Check if streak already updated today
+  const streakAlreadyUpdatedToday = existingStreak?.lastActive &&
+    existingStreak.lastActive.getTime() === today.getTime();
 
-  // Check if user has activity today (score > 0) using precise value
-  const hasActivityToday = currentScore > 0;
+  if (streakAlreadyUpdatedToday) {
+    // Streak already updated, just recalculate current score
+    const currentScore = await calculateCurrentScore(userId);
+    
+    await prisma.streak.update({
+      where: { userId },
+      data: {
+        currentScore,
+        updatedAt: new Date(),
+      },
+    });
 
-  let newStreakCount = existingStreak?.streakCount || 0;
-  let newBestDays = existingStreak?.bestDays || 0;
-
-  // Only update streak if user has activity
-  if (hasActivityToday) {
-    // Check if streak was already updated today by comparing lastActive date
-    const streakAlreadyUpdatedToday = existingStreak?.lastActive && 
-                                      existingStreak.lastActive.getTime() === today.getTime();
-
-    if (!streakAlreadyUpdatedToday) {
-      // This is the FIRST activity of the day, so update the streak
-      
-      // Check yesterday's score to determine if streak continues
-      const yesterdayScore = await prisma.dailyScore.findUnique({
-        where: {
-          userId_date: {
-            userId,
-            date: yesterday,
-          },
-        },
-      });
-
-      if (yesterdayScore && yesterdayScore.score > 0 && existingStreak && existingStreak.streakCount > 0) {
-        // Continue existing streak
-        newStreakCount = existingStreak.streakCount + 1;
-        console.log(`✅ User ${userId}: Streak continued (${newStreakCount} days)`);
-      } else {
-        // Start new streak
-        newStreakCount = 1;
-        console.log(`🆕 User ${userId}: New streak started`);
-      }
-
-      // Update best days
-      newBestDays = Math.max(newStreakCount, existingStreak?.bestDays || 0);
-    } else {
-      // Streak already updated today, just keep existing values
-      newStreakCount = existingStreak.streakCount;
-      newBestDays = existingStreak.bestDays;
-      console.log(`📊 User ${userId}: Updating score only, keeping streak at ${newStreakCount} days`);
-    }
-  } else {
-    // No activity today, preserve existing streak values
-    newStreakCount = existingStreak?.streakCount || 0;
-    newBestDays = existingStreak?.bestDays || 0;
+    console.log(`📊 User ${userId}: Score updated, streak unchanged (${existingStreak.streakCount} days)`);
+    return existingStreak;
   }
+
+  // First activity of the day - update streak
+  const yesterdayScore = await prisma.dailyScore.findUnique({
+    where: {
+      userId_date: {
+        userId,
+        date: yesterday,
+      },
+    },
+  });
+
+  let newStreakCount = 1;
+
+  // Check if continuing an existing streak
+  if (yesterdayScore && yesterdayScore.score > 0 && existingStreak && existingStreak.streakCount > 0) {
+    newStreakCount = existingStreak.streakCount + 1;
+    console.log(`✅ User ${userId}: Streak continued (${newStreakCount} days)`);
+  } else {
+    console.log(`🆕 User ${userId}: New streak started`);
+  }
+
+  const newBestDays = Math.max(newStreakCount, existingStreak?.bestDays || 0);
+  const currentScore = await calculateCurrentScore(userId);
 
   return await prisma.streak.upsert({
     where: { userId },
     update: {
-      currentScore: cumulativeScore,
+      currentScore,
       streakCount: newStreakCount,
       bestDays: newBestDays,
       lastActive: today,
@@ -386,7 +422,7 @@ export async function updateUserStreak(userId: string, currentScore: number) {
     },
     create: {
       userId,
-      currentScore: normalizeScore(currentScore),
+      currentScore,
       streakCount: newStreakCount,
       bestDays: newBestDays,
       lastActive: today,
@@ -394,9 +430,9 @@ export async function updateUserStreak(userId: string, currentScore: number) {
   });
 }
 
-// Fetch and update scores for all users
+// Fetch and update scores for all users (EOD CRON JOB at 11:59 PM IST)
 export async function fetchAllUsersData() {
-  console.log("🔄 Starting to fetch GitHub data for all users...");
+  console.log("🕛 EOD CRON: Fetching GitHub data for all users...");
 
   const users = await prisma.user.findMany({
     where: {
@@ -411,6 +447,7 @@ export async function fetchAllUsersData() {
     },
   });
 
+  const today = getISTMidnight();
   let successCount = 0;
   let failCount = 0;
 
@@ -418,137 +455,114 @@ export async function fetchAllUsersData() {
     try {
       if (!user.githubAcessToken) continue;
 
-      console.log(`Fetching data for user: ${user.email}`);
+      console.log(`\n👤 Processing user: ${user.email}`);
 
+      // Fetch GitHub data
       const githubData = await fetchGitHubData(user.githubAcessToken);
       const breakdown = calculateScore(githubData);
 
+      // Update daily score (OVERRIDE)
       await updateDailyScore(user.id, breakdown);
-      await updateUserStreak(user.id, breakdown.totalScore);
 
-      successCount++;
-      console.log(
-        `✅ Updated data for ${user.email} - Score: ${breakdown.totalScore}`
-      );
-    } catch (error) {
-      failCount++;
-      console.error(`❌ Failed to fetch data for ${user.email}:`, error);
-    }
-  }
-
-  console.log(
-    `\n📊 Data Fetch Summary: ${successCount} succeeded, ${failCount} failed out of ${users.length} total users\n`
-  );
-
-  return { successCount, failCount, totalUsers: users.length };
-}
-
-// Validate streaks for all users - RUNS AT END OF DAY
-export async function validateDailyStreaks() {
-  console.log("🔍 Starting daily streak validation...");
-
-  const today = getISTDateAtMidnight();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  console.log(`Today (IST): ${today.toISOString()}`);
-  console.log(`Yesterday (IST): ${yesterday.toISOString()}`);
-
-  const allStreaks = await prisma.streak.findMany();
-
-  let maintainedCount = 0;
-  let brokenCount = 0;
-  let alreadySetCount = 0;
-
-  for (const userStreak of allStreaks) {
-    try {
-      const todayScore = await prisma.dailyScore.findUnique({
-        where: {
-          userId_date: {
-            userId: userStreak.userId,
-            date: today,
-          },
-        },
+      // Check if streak needs to be updated
+      const existingStreak = await prisma.streak.findUnique({
+        where: { userId: user.id },
       });
 
-      const yesterdayScore = await prisma.dailyScore.findUnique({
-        where: {
-          userId_date: {
-            userId: userStreak.userId,
-            date: yesterday,
-          },
-        },
-      });
+      const streakAlreadyUpdatedToday = existingStreak?.lastActive &&
+        existingStreak.lastActive.getTime() === today.getTime();
 
-      // If user has activity today and streak already set (> 0), don't change it
-      if (todayScore && todayScore.score > 0 && userStreak.streakCount > 0) {
-        alreadySetCount++;
-        console.log(
-          `✅ User ${userStreak.userId}: Streak already set (${userStreak.streakCount} days) - keeping it`
-        );
-        continue;
-      }
+      if (breakdown.totalScore > 0) {
+        if (!streakAlreadyUpdatedToday) {
+          // Streak not yet updated today, update it now
+          const yesterday = new Date(today);
+          yesterday.setDate(yesterday.getDate() - 1);
 
-      // If user has no activity today, break the streak
-      if (!todayScore || todayScore.score === 0) {
-        if (userStreak.streakCount > 0) {
-          brokenCount++;
-          console.log(
-            `❌ User ${userStreak.userId}: Streak broken (was ${userStreak.streakCount} days)`
-          );
+          const yesterdayScore = await prisma.dailyScore.findUnique({
+            where: {
+              userId_date: {
+                userId: user.id,
+                date: yesterday,
+              },
+            },
+          });
+
+          let newStreakCount = 1;
+          if (yesterdayScore && yesterdayScore.score > 0 && existingStreak && existingStreak.streakCount > 0) {
+            newStreakCount = existingStreak.streakCount + 1;
+            console.log(`✅ EOD: Streak increased to ${newStreakCount} days`);
+          } else {
+            console.log(`🆕 EOD: New streak started`);
+          }
+
+          const newBestDays = Math.max(newStreakCount, existingStreak?.bestDays || 0);
+          const currentScore = await calculateCurrentScore(user.id);
+
+          await prisma.streak.upsert({
+            where: { userId: user.id },
+            update: {
+              currentScore,
+              streakCount: newStreakCount,
+              bestDays: newBestDays,
+              lastActive: today,
+              updatedAt: new Date(),
+            },
+            create: {
+              userId: user.id,
+              currentScore,
+              streakCount: newStreakCount,
+              bestDays: newBestDays,
+              lastActive: today,
+            },
+          });
+        } else {
+          // Streak already updated, just recalculate current score
+          const currentScore = await calculateCurrentScore(user.id);
+          await prisma.streak.update({
+            where: { userId: user.id },
+            data: {
+              currentScore,
+              updatedAt: new Date(),
+            },
+          });
+          console.log(`📊 EOD: Score updated, streak unchanged (${existingStreak.streakCount} days)`);
+        }
+      } else {
+        // No activity for the day - BREAK STREAK
+        if (existingStreak && existingStreak.streakCount > 0) {
+          console.log(`❌ EOD: Streak broken (was ${existingStreak.streakCount} days)`);
         }
 
-        await prisma.streak.update({
-          where: { userId: userStreak.userId },
-          data: {
+        await prisma.streak.upsert({
+          where: { userId: user.id },
+          update: {
             streakCount: 0,
             currentScore: 0,
             updatedAt: new Date(),
           },
-        });
-      } else {
-        // User has activity but streak not set yet (edge case)
-        let newStreakCount = 1;
-        if (yesterdayScore && yesterdayScore.score > 0 && userStreak.streakCount > 0) {
-          newStreakCount = userStreak.streakCount + 1;
-          maintainedCount++;
-        }
-
-        const newBestDays = Math.max(newStreakCount, userStreak.bestDays || 0);
-
-        await prisma.streak.update({
-          where: { userId: userStreak.userId },
-          data: {
-            streakCount: newStreakCount,
-            bestDays: newBestDays,
-            updatedAt: new Date(),
+          create: {
+            userId: user.id,
+            currentScore: 0,
+            streakCount: 0,
+            bestDays: existingStreak?.bestDays || 0,
+            lastActive: today,
           },
         });
-
-        console.log(
-          `🔧 User ${userStreak.userId}: Streak finalized at end of day (${newStreakCount} days)`
-        );
       }
+
+      successCount++;
+      console.log(`✅ Completed for ${user.email} - Score: ${breakdown.totalScore}`);
     } catch (error) {
-      console.error(
-        `Error validating streak for user ${userStreak.userId}:`,
-        error
-      );
+      failCount++;
+      console.error(`❌ Failed for ${user.email}:`, error);
     }
   }
 
-  console.log(`\n📊 Streak Validation Summary:`);
-  console.log(`   ✅ Already Set (Kept): ${alreadySetCount}`);
-  console.log(`   🔧 Finalized: ${maintainedCount}`);
-  console.log(`   ❌ Broken: ${brokenCount}`);
-  console.log(`   📝 Total Processed: ${allStreaks.length}\n`);
+  console.log(
+    `\n📊 EOD Summary: ${successCount} succeeded, ${failCount} failed out of ${users.length} total users\n`
+  );
 
-  return {
-    alreadySetCount,
-    finalizedCount: maintainedCount,
-    brokenCount,
-    totalProcessed: allStreaks.length,
-  };
+  return { successCount, failCount, totalUsers: users.length };
 }
 
 export { prisma };

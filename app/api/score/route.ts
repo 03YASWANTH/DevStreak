@@ -10,20 +10,17 @@ import {
   prisma,
 } from '@/lib/github-utils';
 
-function getISTDateAtMidnight(date: Date = new Date()): Date {
-  // Convert to IST (UTC+5:30)
-  const istOffset = 5.5 * 60 * 60 * 1000;
+// Helper to get IST midnight (consistent with github-utils.ts)
+function getISTMidnight(date: Date = new Date()): Date {
+  const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
   const istTime = new Date(date.getTime() + istOffset);
   
-  // Set to midnight IST
   const year = istTime.getUTCFullYear();
   const month = istTime.getUTCMonth();
   const day = istTime.getUTCDate();
   
-  // Create date at midnight IST (stored as UTC)
   return new Date(Date.UTC(year, month, day, 0, 0, 0, 0) - istOffset);
 }
-
 
 export async function POST() {
   try {
@@ -48,13 +45,15 @@ export async function POST() {
       );
     }
     
+    console.log(`\n🔄 User ${user.email} is fetching their score...`);
+    
+    // Fetch GitHub data for today (IST)
     const githubData = await fetchGitHubData(user.githubAcessToken);
     const breakdown = calculateScore(githubData);
     
-    // Get today's date at midnight
-    const today = getISTDateAtMidnight();
+    const today = getISTMidnight();
     
-    // Get previous daily score to calculate difference
+    // Get previous daily score to show what changed
     const previousDailyScore = await prisma.dailyScore.findUnique({
       where: {
         userId_date: {
@@ -67,11 +66,17 @@ export async function POST() {
     const previousScore = previousDailyScore?.score || 0;
     const scoreDifference = breakdown.totalScore - previousScore;
     
-    // Update daily score and set streak currentScore to today's total
-    const [dailyScore, streak] = await Promise.all([
-      updateDailyScore(user.id, breakdown),
-      updateUserStreak(user.id, breakdown.totalScore),
-    ]);
+    console.log(`📊 Score update for ${user.email}:`);
+    console.log(`   Previous: ${previousScore}`);
+    console.log(`   New: ${breakdown.totalScore}`);
+    console.log(`   Difference: ${scoreDifference > 0 ? '+' : ''}${scoreDifference}`);
+    console.log(`   Date (IST): ${today.toISOString()}`);
+    
+    // Update daily score (OVERRIDE)
+    const dailyScore = await updateDailyScore(user.id, breakdown);
+    
+    // Update streak (only if user has activity)
+    const streak = await updateUserStreak(user.id);
     
     return NextResponse.json({
       success: true,
@@ -79,7 +84,8 @@ export async function POST() {
         dailyScore,
         streak,
         breakdown,
-        scoreDifference, // Optional: include this for debugging
+        scoreDifference,
+        previousScore,
       },
     });
   } catch (error) {
@@ -104,8 +110,7 @@ export async function GET() {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Use IST midnight to be consistent with POST upserts
-    const today = getISTDateAtMidnight();
+    const today = getISTMidnight();
 
     const dailyScore = await prisma.dailyScore.findUnique({
       where: {
@@ -123,8 +128,8 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       data: {
-        dailyScore,
-        streak,
+        dailyScore: dailyScore || null,
+        streak: streak || null,
       },
     });
   } catch (error) {
