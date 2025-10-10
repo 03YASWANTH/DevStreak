@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
 import { authOptions } from '@/lib/authOptions';
 
-// Helper to get IST midnight
+// Helper to get IST midnight (stored as IST, not UTC)
 function getISTMidnight(date: Date = new Date()): Date {
   const istOffset = 5.5 * 60 * 60 * 1000;
   const istTime = new Date(date.getTime() + istOffset);
@@ -13,7 +13,8 @@ function getISTMidnight(date: Date = new Date()): Date {
   const month = istTime.getUTCMonth();
   const day = istTime.getUTCDate();
   
-  return new Date(Date.UTC(year, month, day, 0, 0, 0, 0) - istOffset);
+  // Return IST midnight directly
+  return new Date(year, month, day, 0, 0, 0, 0);
 }
 
 // Get last 7 days in IST
@@ -28,6 +29,14 @@ function getLast7DaysIST(): Date[] {
   }
   
   return days;
+}
+
+// Format date for comparison (YYYY-MM-DD)
+function formatDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export async function GET() {
@@ -64,27 +73,29 @@ export async function GET() {
     const last7Days = getLast7DaysIST();
 
     // Create a map of daily scores by date string for easy lookup
+    // Use local date formatting since dates are already in IST
     const scoresMap = new Map(
       user.dailyScores.map(score => [
-        score.date.toISOString().split('T')[0],
+        formatDateKey(score.date),
         score
       ])
     );
 
+    console.log('🔍 Scores Map:', Array.from(scoresMap.entries()));
+    console.log('📅 Last 7 Days:', last7Days.map(d => formatDateKey(d)));
+
     // Build week data with all 7 days (fill missing days with 0)
     const weekData = last7Days.map((date) => {
-      const dateKey = date.toISOString().split('T')[0];
+      const dateKey = formatDateKey(date);
       const score = scoresMap.get(dateKey);
       
-      // Convert to IST for display
-      const istOffset = 5.5 * 60 * 60 * 1000;
-      const istDate = new Date(date.getTime() + istOffset);
+      console.log(`Checking ${dateKey}:`, score ? `Found score ${score.score}` : 'Not found');
       
       return {
-        day: istDate.toLocaleDateString('en-US', { weekday: 'short' }),
+        day: date.toLocaleDateString('en-US', { weekday: 'short' }),
         active: score ? score.score > 0 : false,
         score: score ? score.score : 0,
-        date: date,
+        date: dateKey,
       };
     });
 
