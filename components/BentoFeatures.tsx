@@ -33,7 +33,7 @@ const features: Feature[] = [
   {
     title: "Cross-Platform Streaks",
     description:
-      "Automatically track your daily activity from GitHub, LinkedIn, and Twitter to maintain your streak.",
+      "Automatically track your daily activity from GitHub to maintain your streak.",
     icon: GitBranch,
     className: "md:col-span-2 md:row-span-1",
     gradient:

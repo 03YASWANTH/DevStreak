@@ -55,7 +55,7 @@ const steps: Step[] = [
     icon: Activity,
     details: [
       "Make GitHub commits or contributions",
-      "Do openSource",
+      "Score : commit - 0.5 , PR open - 2 ,PR merge - 5 , open issue -1, review -2 ",
       "Build your profile",
       "Engage with the dev community"
     ],

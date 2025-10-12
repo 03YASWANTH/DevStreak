@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Flame, Trophy, Medal, Award, Github } from "lucide-react";
 import { NavBar } from "@/components/Navbar";
-import axios from "axios";
+
 
 interface LeaderboardUser {
   rank: number;
@@ -65,8 +65,9 @@ export default function Leaderboard() {
     try {
       setLoading(true);
       setError(null);
-      const response = await axios.get("/api/leaderboard");
-      setLeaderboardData(response.data);
+      const response = await fetch("/api/leaderboard");
+      const data = await response.json();
+      setLeaderboardData(data);
     } catch (err) {
       setError("Failed to load leaderboard data");
       console.error("Error fetching leaderboard:", err);
@@ -100,14 +101,19 @@ export default function Leaderboard() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NavBar />
-      <motion.div variants={itemVariants} initial="hidden" animate="visible" className="w-full max-w-7xl mx-auto px-6 lg:px-8 py-12">
-        <div className="">
-          <div className="mb-6">
-            <h2 className="text-3xl font-bold text-foreground mb-2">Leaderboard</h2>
-            <p className="text-muted-foreground">Top performers ranked by their coding streaks and scores</p>
+      <motion.div 
+        variants={itemVariants} 
+        initial="hidden" 
+        animate="visible" 
+        className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
+      >
+        <div>
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Leaderboard</h2>
+            <p className="text-sm sm:text-base text-muted-foreground">Top performers ranked by their coding streaks and scores</p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             {leaderboardData.map((user, index) => {
               const { icon: RankIcon, color, bgColor } = getRankIcon(user.rank);
               
@@ -119,7 +125,7 @@ export default function Leaderboard() {
                   animate="visible"
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.02 }}
-                  className={`flex items-center justify-between p-5 rounded-xl transition-all duration-200 ${
+                  className={`rounded-xl transition-all duration-200 ${
                     user.isCurrentUser
                       ? "bg-blue-100 dark:bg-blue-900/30 border-2 border-blue-300 dark:border-blue-600"
                       : user.rank <= 3
@@ -127,25 +133,51 @@ export default function Leaderboard() {
                       : "bg-card/60 hover:bg-card/80 border border-border"
                   }`}
                 >
-                  <div className="flex items-center gap-4 flex-1">
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <RankIcon className={`h-7 w-7 ${color}`} />
-                        {user.rank <= 3 && (
-                          <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-900 rounded-full px-1.5 py-0.5 text-xs font-bold border border-gray-200 dark:border-gray-700">
-                            {user.rank}
-                          </div>
+                  {/* Mobile Layout (< 640px) */}
+                  <div className="sm:hidden p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <div className="relative">
+                          <RankIcon className={`h-6 w-6 ${color}`} />
+                          {user.rank <= 3 && (
+                            <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-900 rounded-full px-1.5 py-0.5 text-xs font-bold border border-gray-200 dark:border-gray-700">
+                              {user.rank}
+                            </div>
+                          )}
+                        </div>
+                        {user.rank > 3 && (
+                          <span className="font-bold text-lg text-foreground">
+                            #{user.rank}
+                          </span>
                         )}
                       </div>
-                      {user.rank > 3 && (
-                        <span className="font-bold text-xl text-foreground w-8">
-                          #{user.rank}
-                        </span>
-                      )}
+                      
+                      <div className="flex gap-3">
+                        <div className="text-right">
+                          <div className="flex items-center gap-1.5 justify-end">
+                            <Flame className="h-4 w-4 text-orange-500" />
+                            <span className="font-bold text-lg text-foreground">
+                              {user.streak}
+                            </span>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            streak
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <div className="font-bold text-lg text-foreground">
+                            {user.score.toLocaleString()}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            points
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    
-                    <div className="flex-1">
-                      <div className="font-semibold text-lg text-foreground">
+
+                    <div className="ml-9">
+                      <div className="font-semibold text-base text-foreground mb-1">
                         {user.name}
                       </div>
                       <button
@@ -158,25 +190,59 @@ export default function Leaderboard() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-6">
-                    <div className="text-right">
-                      <div className="flex items-center gap-2 justify-end">
-                        <Flame className="h-5 w-5 text-orange-500" />
-                        <span className="font-bold text-2xl text-foreground">
-                          {user.streak}
-                        </span>
+                  {/* Desktop Layout (>= 640px) */}
+                  <div className="hidden sm:flex items-center justify-between p-4 md:p-5">
+                    <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
+                      <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
+                        <div className="relative">
+                          <RankIcon className={`h-6 w-6 md:h-7 md:w-7 ${color}`} />
+                          {user.rank <= 3 && (
+                            <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-900 rounded-full px-1.5 py-0.5 text-xs font-bold border border-gray-200 dark:border-gray-700">
+                              {user.rank}
+                            </div>
+                          )}
+                        </div>
+                        {user.rank > 3 && (
+                          <span className="font-bold text-lg md:text-xl text-foreground w-6 md:w-8">
+                            #{user.rank}
+                          </span>
+                        )}
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        day streak
+                      
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-base md:text-lg text-foreground truncate">
+                          {user.name}
+                        </div>
+                        <button
+                          onClick={() => handleGithubClick(user.githubname)}
+                          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors group"
+                        >
+                          <Github className="h-3.5 w-3.5 flex-shrink-0 group-hover:text-purple-500" />
+                          <span className="group-hover:underline truncate">@{user.githubname}</span>
+                        </button>
                       </div>
                     </div>
 
-                    <div className="text-right min-w-[80px]">
-                      <div className="font-bold text-2xl text-foreground">
-                        {user.score.toLocaleString()}
+                    <div className="flex items-center gap-4 md:gap-6 flex-shrink-0">
+                      <div className="text-right">
+                        <div className="flex items-center gap-1.5 md:gap-2 justify-end">
+                          <Flame className="h-4 w-4 md:h-5 md:w-5 text-orange-500" />
+                          <span className="font-bold text-xl md:text-2xl text-foreground">
+                            {user.streak}
+                          </span>
+                        </div>
+                        <div className="text-xs text-muted-foreground whitespace-nowrap">
+                          day streak
+                        </div>
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        points
+
+                      <div className="text-right min-w-[60px] md:min-w-[80px]">
+                        <div className="font-bold text-xl md:text-2xl text-foreground">
+                          {user.score.toLocaleString()}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          points
+                        </div>
                       </div>
                     </div>
                   </div>
