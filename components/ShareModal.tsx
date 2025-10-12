@@ -420,12 +420,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             width: "1200px",
             height: "750px",
             overflow: "hidden",
-            // Dashboard-aligned subtle background
             background:
               "linear-gradient(135deg, rgb(10, 12, 20) 0%, rgb(20, 22, 34) 50%, rgb(16, 24, 39) 100%)",
           }}
         >
-          {/* Grid pattern using background image */}
+          {/* Grid pattern */}
           <div
             style={{
               position: "absolute",
@@ -466,7 +465,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             }}
           />
 
-          {/* Card */}
+          {/* Card with 3D effect */}
           <div
             style={{
               position: "absolute",
@@ -476,26 +475,39 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               height: "500px",
               borderRadius: "24px",
               background:
-                "linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.08) 100%)",
+                "linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.10) 100%)",
               boxShadow:
-                "0 24px 48px rgba(0, 0, 0, 0.45), 0 0 28px rgba(59, 130, 246, 0.25), inset 0 0 28px rgba(168, 85, 247, 0.08)",
-              border: "1.5px solid rgba(148, 163, 184, 0.35)",
+                "0 32px 64px rgba(0, 0, 0, 0.6), 0 0 40px rgba(59, 130, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.25)",
+              border: "1.5px solid rgba(148, 163, 184, 0.4)",
               overflow: "hidden",
-              backdropFilter: "blur(8px)",
+              backdropFilter: "blur(12px)",
+              transform: "perspective(1200px) rotateY(-2deg) rotateX(1deg)",
+              transformStyle: "preserve-3d",
             }}
           >
+            {/* Inner shadow for depth */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                boxShadow: "inset 0 2px 12px rgba(0, 0, 0, 0.15)",
+                pointerEvents: "none",
+                borderRadius: "24px",
+              }}
+            />
+
             {/* Holographic shine */}
             <div
               style={{
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%)",
+                  "linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.15) 45%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0.15) 55%, transparent 100%)",
                 pointerEvents: "none",
               }}
             />
 
-            {/* DevStreak Logo */}
+            {/* DevStreak Logo - FIXED ALIGNMENT */}
             <div
               style={{
                 position: "absolute",
@@ -503,13 +515,17 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 top: "48px",
                 display: "flex",
                 alignItems: "center",
-                gap: "12px",
+                gap: "16px",
               }}
             >
               <img
                 src="/Logo.png"
                 alt="DevStreak"
-                style={{ width: "44px", height: "44px" }}
+                style={{ 
+                  width: "48px", 
+                  height: "48px",
+                  display: "block"
+                }}
               />
               <span
                 style={{
@@ -519,6 +535,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                   fontFamily:
                     '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                   letterSpacing: "-0.5px",
+                  lineHeight: "1",
                 }}
               >
                 DevStreak
@@ -681,7 +698,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               </div>
             </div>
 
-            {/* Cardholder Name */}
+            {/* Cardholder Name - FIXED ALIGNMENT */}
             <div
               style={{
                 position: "absolute",
@@ -689,16 +706,16 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 bottom: "55px",
                 display: "flex",
                 alignItems: "center",
-                gap: "10px",
+                gap: "12px",
                 zIndex: 10,
               }}
             >
               <svg
-                width="24"
-                height="24"
+                width="28"
+                height="28"
                 viewBox="0 0 24 24"
                 fill="white"
-                style={{ opacity: 0.9, transform: "translateY(1px)" }}
+                style={{ opacity: 0.9, display: "block" }}
               >
                 <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
               </svg>
@@ -706,9 +723,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 style={{
                   color: "white",
                   fontWeight: 700,
-                  fontSize: "26px",
+                  fontSize: "28px",
                   fontFamily: "-apple-system, BlinkMacSystemFont, sans-serif",
                   letterSpacing: "0.2px",
+                  lineHeight: "1",
                 }}
               >
                 {userName.toUpperCase()}
